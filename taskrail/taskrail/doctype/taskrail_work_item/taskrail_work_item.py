@@ -4,6 +4,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.query_builder.functions import Max
 from frappe.utils import now_datetime
 
 #: Groups that mean the item is finished, for completed_at bookkeeping.
@@ -39,11 +40,18 @@ class TaskrailWorkItem(Document):
 		)
 
 	def set_initial_sort_order(self):
-		current_max = frappe.db.get_value(
-			"Taskrail Work Item",
-			{"project": self.project},
-			"max(sort_order)",
-		)
+		"""Land past the current maximum for this project.
+
+		Built with the query builder rather than a `"max(...)"` string, which
+		Frappe rejects as a SQL function in a select.
+		"""
+		table = frappe.qb.DocType("Taskrail Work Item")
+		result = (
+			frappe.qb.from_(table)
+			.select(Max(table.sort_order))
+			.where(table.project == self.project)
+		).run()
+		current_max = result[0][0] if result else None
 		self.sort_order = (current_max or 0.0) + SORT_ORDER_GAP
 
 	def validate_parent_is_not_self(self):

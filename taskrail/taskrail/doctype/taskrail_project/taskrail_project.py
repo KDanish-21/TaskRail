@@ -23,6 +23,24 @@ class TaskrailProject(Document):
 	def after_insert(self):
 		self.create_default_states()
 
+	def on_trash(self):
+		"""Work items are data and block the delete; the rest is configuration
+		that belongs to the project and goes with it. Without this the states
+		outlive the project and collide with the next project of the same name.
+		"""
+		work_items = frappe.db.count("Taskrail Work Item", {"project": self.name})
+		if work_items:
+			frappe.throw(
+				_("{0} still has {1} work item(s). Delete or move them first.").format(
+					self.name, work_items
+				),
+				frappe.LinkExistsError,
+			)
+
+		for doctype in ("Taskrail Cycle", "Taskrail Label", "Taskrail State"):
+			for name in frappe.get_all(doctype, filters={"project": self.name}, pluck="name"):
+				frappe.delete_doc(doctype, name, force=True, ignore_permissions=True)
+
 	def create_default_states(self):
 		"""Seed the six-group state set. Names are editable, groups are not."""
 		for state_name, group, sequence, is_default in DEFAULT_STATES:
