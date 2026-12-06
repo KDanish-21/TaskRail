@@ -11,6 +11,13 @@ here runs and the app is unaffected.
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
+#: Taskrail Manager administers projects it need not belong to; Taskrail User
+#: sees only the projects they are a member of (see taskrail/permissions.py).
+DEFAULT_ROLES = [
+    {"role_name": "Taskrail Manager", "desk_access": 1},
+    {"role_name": "Taskrail User", "desk_access": 1},
+]
+
 DEFAULT_ITEM_TYPES = [
     {"type_name": "Epic", "is_epic": 1, "color": "#8b5cf6"},
     {"type_name": "Story", "is_default": 1, "color": "#3b82f6"},
@@ -53,8 +60,16 @@ ERPNEXT_BRIDGE_FIELDS = {
 
 
 def after_install():
+    create_roles()
     create_default_item_types()
     setup_erpnext_bridge()
+
+
+def create_roles():
+    for role in DEFAULT_ROLES:
+        if frappe.db.exists("Role", role["role_name"]):
+            continue
+        frappe.get_doc({"doctype": "Role", **role}).insert(ignore_permissions=True)
 
 
 def create_default_item_types():

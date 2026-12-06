@@ -24,6 +24,7 @@
   "target_date",
   "cb_wi_2",
   "estimate_points",
+  "logged_hours",
   "is_draft",
   "sb_wi_sys",
   "item_number",
@@ -150,6 +151,15 @@
    "default": "0"
   },
   {
+   "fieldname": "logged_hours",
+   "fieldtype": "Float",
+   "label": "Logged Hours",
+   "read_only": 1,
+   "no_copy": 1,
+   "default": "0",
+   "description": "Rolled up from Taskrail Work Log."
+  },
+  {
    "fieldname": "is_draft",
    "fieldtype": "Check",
    "label": "Draft",
@@ -219,6 +229,8 @@
  "owner": "Administrator",
  "permissions": [
   {
+   "role": "System Manager",
+   "permlevel": 0,
    "create": 1,
    "delete": 1,
    "email": 1,
@@ -226,9 +238,31 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "System Manager",
    "share": 1,
    "write": 1
+  },
+  {
+   "role": "Taskrail Manager",
+   "permlevel": 0,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "role": "Taskrail User",
+   "permlevel": 0,
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1
   }
  ],
  "sort_field": "creation",

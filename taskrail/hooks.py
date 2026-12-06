@@ -169,13 +169,24 @@ after_install = "taskrail.install.after_install"
 # -----------
 # Permissions evaluated in scripted ways
 
-# permission_query_conditions = {
-# 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
-# }
-#
-# has_permission = {
-# 	"Event": "frappe.desk.doctype.event.event.has_permission",
-# }
+#: Both hooks are required and must agree. The query condition filters lists,
+#: reports and the REST list routes; has_permission closes get_doc, the
+#: single-record REST route, save and delete.
+_SCOPED_DOCTYPES = (
+	"Taskrail Project",
+	"Taskrail Work Item",
+	"Taskrail Work Log",
+	"Taskrail Cycle",
+	"Taskrail State",
+	"Taskrail Label",
+)
+
+permission_query_conditions = {
+	doctype: "taskrail.permissions.get_permission_query_conditions"
+	for doctype in _SCOPED_DOCTYPES
+}
+
+has_permission = {doctype: "taskrail.permissions.has_permission" for doctype in _SCOPED_DOCTYPES}
 
 # Document Events
 # ---------------

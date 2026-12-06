@@ -25,12 +25,71 @@ class TaskrailWorkItem(Document):
 	def before_insert(self):
 		self.set_default_state()
 		self.set_initial_sort_order()
+		self.set_default_assignee()
 
 	def validate(self):
 		self.validate_parent_is_not_self()
 		self.validate_same_project()
 		self.dedupe_child_tables()
+		self.validate_assignees_are_members()
 		self.sync_completed_at()
+
+	def on_update(self):
+		self.sync_assignments()
+
+	def set_default_assignee(self):
+		if self.assignees:
+			return
+		default_assignee = frappe.db.get_value(
+			"Taskrail Project", self.project, "default_assignee"
+		)
+		if default_assignee:
+			self.append("assignees", {"user": default_assignee})
+
+	def validate_assignees_are_members(self):
+		"""You cannot assign work to someone who cannot see the project."""
+		if not self.assignees:
+			return
+
+		from taskrail.permissions import get_effective_members
+
+		members = set(get_effective_members(self.project))
+		for row in self.assignees:
+			if row.user not in members:
+				frappe.throw(
+					_("{0} is not a member of project {1}.").format(row.user, self.project)
+				)
+
+	def sync_assignments(self):
+		"""Mirror the assignees table into Frappe's ToDo assignments.
+
+		This is what makes "my tickets" work without building it: `_assign`
+		filtering in list and report views and over REST, notification logs, and
+		the assignee group-by in the list sidebar all read ToDo, not our table.
+
+		ignore_permissions is deliberate. With it off, assign_to also writes a
+		DocShare, and a share ORs past our own permission query conditions —
+		access here is decided by project membership, so the share would only
+		widen it unpredictably.
+		"""
+		from frappe.desk.form import assign_to
+
+		desired = {row.user for row in self.assignees or [] if row.user}
+		current = set(frappe.parse_json(self.get("_assign") or "[]") or [])
+
+		for user in sorted(desired - current):
+			assign_to._add(
+				{
+					"doctype": self.doctype,
+					"name": self.name,
+					"assign_to": [user],
+					"description": self.title,
+				},
+				ignore_permissions=True,
+			)
+
+		for user in sorted(current - desired):
+			assign_to._remove(self.doctype, self.name, user, ignore_permissions=True)
 
 	def set_default_state(self):
 		if self.state:

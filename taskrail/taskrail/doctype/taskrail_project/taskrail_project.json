@@ -14,6 +14,8 @@
   "default_assignee",
   "sb_desc",
   "description",
+  "sb_people",
+  "members",
   "sb_features",
   "features_help",
   "enable_cycles",
@@ -76,6 +78,19 @@
    "fieldname": "description",
    "fieldtype": "Small Text",
    "label": "Description"
+  },
+  {
+   "fieldname": "sb_people",
+   "fieldtype": "Section Break",
+   "label": "People"
+  },
+  {
+   "fieldname": "members",
+   "fieldtype": "Table",
+   "label": "Members",
+   "options": "Taskrail Project Member",
+   "permlevel": 1,
+   "description": "Who can see and work on this project."
   },
   {
    "fieldname": "sb_features",
@@ -151,6 +166,8 @@
  "owner": "Administrator",
  "permissions": [
   {
+   "role": "System Manager",
+   "permlevel": 0,
    "create": 1,
    "delete": 1,
    "email": 1,
@@ -158,17 +175,55 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "System Manager",
    "share": 1,
    "write": 1
+  },
+  {
+   "role": "Taskrail Manager",
+   "permlevel": 0,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "role": "Taskrail User",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "Taskrail Manager",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "Taskrail User",
+   "permlevel": 1,
+   "read": 1
   }
  ],
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
- "autoname": "field:project_name",
+ "autoname": "field:project_key",
  "title_field": "project_name",
  "track_changes": 1,
  "naming_rule": "By fieldname",
- "search_fields": "project_key,status"
+ "search_fields": "project_key,status",
+ "show_title_field_in_link": 1
 }

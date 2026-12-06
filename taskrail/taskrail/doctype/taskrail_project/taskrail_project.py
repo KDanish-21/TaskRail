@@ -15,13 +15,52 @@ DEFAULT_STATES = [
 
 
 class TaskrailProject(Document):
+	def before_naming(self):
+		"""Normalise the key before it becomes the docname.
+
+		The docname comes from `autoname: field:project_key`, and autonaming runs
+		before validate, so normalising in validate would leave the raw key as the
+		permanent ID: "web" rather than "WEB".
+		"""
+		self.normalise_project_key()
+
 	def validate(self):
+		self.normalise_project_key()
+		self.dedupe_members()
+		self.ensure_lead_is_member()
+
+	def after_insert(self):
+		self.create_default_states()
+
+	def normalise_project_key(self):
 		self.project_key = (self.project_key or "").strip().upper()
 		if not self.project_key.isalnum():
 			frappe.throw(_("Project Key must be alphanumeric, e.g. TR"))
 
-	def after_insert(self):
-		self.create_default_states()
+	def dedupe_members(self):
+		seen = set()
+		kept = []
+		for row in self.members or []:
+			if not row.user or row.user in seen:
+				continue
+			seen.add(row.user)
+			kept.append(row)
+		self.members = kept
+
+	def ensure_lead_is_member(self):
+		"""The lead must be able to see their own project.
+
+		Access is decided by membership (see taskrail/permissions.py), and `lead`
+		is a separate field, so a lead left out of the member list would be
+		locked out of the project they run. Added rather than rejected.
+		"""
+		if not self.lead:
+			return
+		for row in self.members or []:
+			if row.user == self.lead:
+				row.role = "Lead"
+				return
+		self.append("members", {"user": self.lead, "role": "Lead"})
 
 	def on_trash(self):
 		"""Work items are data and block the delete; the rest is configuration
