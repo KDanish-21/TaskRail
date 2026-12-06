@@ -107,7 +107,7 @@ use_json_request_body = True
 # ------------
 
 # before_install = "taskrail.install.before_install"
-# after_install = "taskrail.install.after_install"
+after_install = "taskrail.install.after_install"
 
 # Uninstallation
 # ------------

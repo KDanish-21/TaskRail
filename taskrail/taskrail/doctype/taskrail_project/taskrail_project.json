@@ -1,0 +1,174 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-12-06 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "project_name",
+  "project_key",
+  "status",
+  "cb_proj_1",
+  "lead",
+  "default_assignee",
+  "sb_desc",
+  "description",
+  "sb_features",
+  "features_help",
+  "enable_cycles",
+  "enable_item_types",
+  "enable_estimates",
+  "cb_feat_1",
+  "enable_modules",
+  "enable_time_tracking",
+  "enable_intake",
+  "sb_internal",
+  "last_item_number"
+ ],
+ "fields": [
+  {
+   "fieldname": "project_name",
+   "fieldtype": "Data",
+   "label": "Project Name",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "project_key",
+   "fieldtype": "Data",
+   "label": "Project Key",
+   "unique": 1,
+   "reqd": 1,
+   "length": 10,
+   "description": "Short uppercase prefix for work item IDs, e.g. TR -> TR-1"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nArchived",
+   "default": "Active",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "cb_proj_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lead",
+   "fieldtype": "Link",
+   "label": "Project Lead",
+   "options": "User"
+  },
+  {
+   "fieldname": "default_assignee",
+   "fieldtype": "Link",
+   "label": "Default Assignee",
+   "options": "User"
+  },
+  {
+   "fieldname": "sb_desc",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "sb_features",
+   "fieldtype": "Section Break",
+   "label": "Features"
+  },
+  {
+   "fieldname": "features_help",
+   "fieldtype": "HTML",
+   "label": "",
+   "options": "<p class='text-muted'>Everything optional is off by default. Turn on only what this project actually uses.</p>"
+  },
+  {
+   "fieldname": "enable_cycles",
+   "fieldtype": "Check",
+   "label": "Enable Cycles (Sprints)",
+   "default": "1"
+  },
+  {
+   "fieldname": "enable_item_types",
+   "fieldtype": "Check",
+   "label": "Enable Work Item Types",
+   "default": "0"
+  },
+  {
+   "fieldname": "enable_estimates",
+   "fieldtype": "Check",
+   "label": "Enable Estimates",
+   "default": "0"
+  },
+  {
+   "fieldname": "cb_feat_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "enable_modules",
+   "fieldtype": "Check",
+   "label": "Enable Modules",
+   "default": "0"
+  },
+  {
+   "fieldname": "enable_time_tracking",
+   "fieldtype": "Check",
+   "label": "Enable Time Tracking",
+   "default": "0"
+  },
+  {
+   "fieldname": "enable_intake",
+   "fieldtype": "Check",
+   "label": "Enable Intake",
+   "default": "0"
+  },
+  {
+   "fieldname": "sb_internal",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "last_item_number",
+   "fieldtype": "Int",
+   "label": "Last Item Number",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1,
+   "default": "0"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-06 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Taskrail",
+ "name": "Taskrail Project",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "field:project_name",
+ "title_field": "project_name",
+ "track_changes": 1,
+ "naming_rule": "By fieldname",
+ "search_fields": "project_key,status"
+}

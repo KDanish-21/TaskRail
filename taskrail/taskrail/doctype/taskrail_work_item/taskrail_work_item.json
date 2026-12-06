@@ -1,0 +1,242 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-12-06 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "project",
+  "state",
+  "priority",
+  "cb_wi_1",
+  "item_type",
+  "parent_item",
+  "cycle",
+  "sb_wi_desc",
+  "description",
+  "sb_wi_people",
+  "assignees",
+  "labels",
+  "sb_wi_plan",
+  "start_date",
+  "target_date",
+  "cb_wi_2",
+  "estimate_points",
+  "is_draft",
+  "sb_wi_sys",
+  "item_number",
+  "sort_order",
+  "completed_at",
+  "archived_at",
+  "cb_wi_3",
+  "external_source",
+  "external_id"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Taskrail Project",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Link",
+   "label": "State",
+   "options": "Taskrail State",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "label": "Priority",
+   "options": "Urgent\nHigh\nMedium\nLow\nNone",
+   "default": "None",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Fixed five values, deliberately not configurable."
+  },
+  {
+   "fieldname": "cb_wi_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "item_type",
+   "fieldtype": "Link",
+   "label": "Type",
+   "options": "Taskrail Item Type",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "parent_item",
+   "fieldtype": "Link",
+   "label": "Parent Item",
+   "options": "Taskrail Work Item",
+   "search_index": 1
+  },
+  {
+   "fieldname": "cycle",
+   "fieldtype": "Link",
+   "label": "Cycle",
+   "options": "Taskrail Cycle",
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "sb_wi_desc",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Text Editor",
+   "label": "Description"
+  },
+  {
+   "fieldname": "sb_wi_people",
+   "fieldtype": "Section Break",
+   "label": "People"
+  },
+  {
+   "fieldname": "assignees",
+   "fieldtype": "Table",
+   "label": "Assignees",
+   "options": "Taskrail Work Item Assignee"
+  },
+  {
+   "fieldname": "labels",
+   "fieldtype": "Table",
+   "label": "Labels",
+   "options": "Taskrail Work Item Label"
+  },
+  {
+   "fieldname": "sb_wi_plan",
+   "fieldtype": "Section Break",
+   "label": "Planning"
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "label": "Start Date"
+  },
+  {
+   "fieldname": "target_date",
+   "fieldtype": "Date",
+   "label": "Target Date"
+  },
+  {
+   "fieldname": "cb_wi_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "estimate_points",
+   "fieldtype": "Float",
+   "label": "Estimate Points",
+   "default": "0"
+  },
+  {
+   "fieldname": "is_draft",
+   "fieldtype": "Check",
+   "label": "Draft",
+   "default": "0"
+  },
+  {
+   "fieldname": "sb_wi_sys",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "item_number",
+   "fieldtype": "Int",
+   "label": "Item Number",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sort_order",
+   "fieldtype": "Float",
+   "label": "Sort Order",
+   "default": "65535",
+   "hidden": 1,
+   "no_copy": 1,
+   "description": "Float with wide gaps so drag-ordering never reindexes."
+  },
+  {
+   "fieldname": "completed_at",
+   "fieldtype": "Datetime",
+   "label": "Completed At",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "archived_at",
+   "fieldtype": "Datetime",
+   "label": "Archived At",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cb_wi_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "external_source",
+   "fieldtype": "Data",
+   "label": "External Source",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Set by importers so a re-run is idempotent."
+  },
+  {
+   "fieldname": "external_id",
+   "fieldtype": "Data",
+   "label": "External ID",
+   "read_only": 1,
+   "no_copy": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-06 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Taskrail",
+ "name": "Taskrail Work Item",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "Prompt",
+ "title_field": "title",
+ "track_changes": 1,
+ "search_fields": "title,project,state",
+ "show_title_field_in_link": 1
+}
