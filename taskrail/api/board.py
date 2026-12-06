@@ -396,3 +396,124 @@ def get_work_logs(work_item: str, limit: int = 50) -> list[dict]:
 		order_by="log_date desc, creation desc",
 		limit_page_length=cint(limit),
 	)
+
+
+#: Fields the detail panel may write. An allowlist, so a caller cannot reach
+#: sort_order, item_number, logged_hours or the external_* import keys.
+EDITABLE_FIELDS = frozenset(
+	{
+		"title",
+		"description",
+		"priority",
+		"item_type",
+		"cycle",
+		"parent_item",
+		"start_date",
+		"target_date",
+		"estimate_points",
+		"is_draft",
+		"state",
+	}
+)
+
+
+@frappe.whitelist(methods=["POST"])
+def create_item(
+	project: str,
+	title: str,
+	state: str | None = None,
+	priority: str | None = None,
+	item_type: str | None = None,
+	description: str | None = None,
+	assignees: list | str | None = None,
+) -> dict:
+	"""Create a work item. State defaults to the project's default state."""
+	_require_project(project)
+	if not (title or "").strip():
+		frappe.throw(_("A title is required."))
+
+	if isinstance(assignees, str):
+		assignees = frappe.parse_json(assignees)
+
+	doc = frappe.new_doc("Taskrail Work Item")
+	doc.update(
+		{
+			"project": project,
+			"title": title.strip(),
+			"state": state,
+			"priority": priority or "None",
+			"item_type": item_type,
+			"description": description,
+		}
+	)
+	for user in assignees or []:
+		doc.append("assignees", {"user": user})
+	doc.insert()
+
+	return {
+		"name": doc.name,
+		"title": doc.title,
+		"state": doc.state,
+		"sort_order": doc.sort_order,
+		"item_number": doc.item_number,
+	}
+
+
+@frappe.whitelist(methods=["POST"])
+def update_item(name: str, values: dict | str | None = None) -> dict:
+	"""Apply an allowlisted set of field changes to one item."""
+	changes = _as_dict(values)
+	doc = frappe.get_doc("Taskrail Work Item", name)
+	doc.check_permission("write")
+
+	rejected = set(changes) - EDITABLE_FIELDS
+	if rejected:
+		frappe.throw(_("These fields cannot be edited here: {0}").format(", ".join(sorted(rejected))))
+
+	if changes.get("state"):
+		if frappe.db.get_value("Taskrail State", changes["state"], "project") != doc.project:
+			frappe.throw(_("State {0} does not belong to project {1}.").format(changes["state"], doc.project))
+
+	doc.update(changes)
+	doc.save()
+
+	return doc.as_dict()
+
+
+@frappe.whitelist()
+def get_item(name: str) -> dict:
+	"""One item, with its children flattened the way the board sends them."""
+	doc = frappe.get_doc("Taskrail Work Item", name)
+	doc.check_permission("read")
+	data = doc.as_dict()
+	data["assignees"] = [row.user for row in doc.assignees]
+	data["labels"] = [row.label for row in doc.labels]
+	return data
+
+
+@frappe.whitelist(methods=["POST"])
+def create_project(
+	project_name: str,
+	project_key: str,
+	description: str | None = None,
+	members: list | str | None = None,
+) -> dict:
+	"""Create a project. Needs `create` on Taskrail Project, so Taskrail User
+	cannot; the caller becomes its lead, and so its first member."""
+	if isinstance(members, str):
+		members = frappe.parse_json(members)
+
+	doc = frappe.new_doc("Taskrail Project")
+	doc.update(
+		{
+			"project_name": project_name,
+			"project_key": project_key,
+			"description": description,
+			"lead": frappe.session.user,
+		}
+	)
+	for user in members or []:
+		doc.append("members", {"user": user})
+	doc.insert()
+
+	return {"name": doc.name, "project_name": doc.project_name, "project_key": doc.project_key}

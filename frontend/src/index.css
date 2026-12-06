@@ -1,0 +1,4 @@
+/* frappe-ui's stylesheet already declares @tailwind base/components/utilities,
+   so this file must not repeat them. Imported by its export subpath, which is
+   what the package's exports map publishes. */
+@import 'frappe-ui/style.css';

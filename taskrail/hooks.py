@@ -169,6 +169,15 @@ after_install = "taskrail.install.after_install"
 # -----------
 # Permissions evaluated in scripted ways
 
+# Website
+# -------
+# The board is a single-page app: every path under /taskrail is served by the
+# same page, and vue-router takes it from there.
+
+website_route_rules = [
+	{"from_route": "/taskrail/<path:app_path>", "to_route": "taskrail"},
+]
+
 #: Both hooks are required and must agree. The query condition filters lists,
 #: reports and the REST list routes; has_permission closes get_doc, the
 #: single-record REST route, save and delete.
