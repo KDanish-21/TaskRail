@@ -2,7 +2,7 @@ app_name = "taskrail"
 app_title = "Taskrail"
 app_publisher = "Danish Khan"
 app_description = "Agile work item and project tracking for Frappe"
-app_email = "you@example.com"
+app_email = "danish.prof21@gmail.com"
 app_license = "agpl-3.0"
 
 # Send non-GET requests for this app's endpoints as native `application/json`

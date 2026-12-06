@@ -1,7 +1,7 @@
 [project]
 name = "taskrail"
 authors = [
-    { name = "Danish Khan", email = "you@example.com"}
+    { name = "Danish Khan", email = "danish.prof21@gmail.com"}
 ]
 description = "Agile work item and project tracking for Frappe"
 requires-python = ">=3.12"
