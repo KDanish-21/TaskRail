@@ -34,6 +34,13 @@ PROJECT_SCOPED_DOCTYPES = frozenset(
 )
 
 
+#: Where to recover the project when a doc's own `project` field is not yet set.
+#: Taskrail Work Log fetches `project` from its work item, and fetch_from values
+#: are filled during validate — but create permission is checked before that, so
+#: at that moment the field is empty and must be derived from the link instead.
+PROJECT_FALLBACK = {"Taskrail Work Log": ("work_item", "Taskrail Work Item")}
+
+
 def _can_bypass(user: str) -> bool:
 	if user == "Administrator":
 		return True
@@ -116,6 +123,20 @@ def get_effective_members(project: str) -> list[str]:
 	return users
 
 
+def _resolve_project(doc) -> str | None:
+	project = doc.get("project")
+	if project:
+		return project
+
+	fallback = PROJECT_FALLBACK.get(doc.doctype)
+	if not fallback:
+		return None
+
+	fieldname, linked_doctype = fallback
+	value = doc.get(fieldname)
+	return frappe.db.get_value(linked_doctype, value, "project") if value else None
+
+
 def has_permission(doc, ptype: str | None = None, user: str | None = None) -> bool:
 	"""Mirrors the query condition for single-document access.
 
@@ -134,6 +155,6 @@ def has_permission(doc, ptype: str | None = None, user: str | None = None) -> bo
 		return is_project_member(doc.name, user)
 
 	if doc.doctype in PROJECT_SCOPED_DOCTYPES:
-		return is_project_member(doc.get("project"), user)
+		return is_project_member(_resolve_project(doc), user)
 
 	return True
