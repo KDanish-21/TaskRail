@@ -1,0 +1,246 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-12-06 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "project",
+  "state",
+  "priority",
+  "cb_wi_1",
+  "item_type",
+  "parent_item",
+  "sprint",
+  "sb_wi_desc",
+  "description",
+  "sb_wi_people",
+  "assignees",
+  "labels",
+  "sb_wi_plan",
+  "start_date",
+  "target_date",
+  "cb_wi_2",
+  "estimate_points",
+  "logged_hours",
+  "is_draft",
+  "sb_wi_sys",
+  "item_number",
+  "sort_order",
+  "completed_at"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "TR Project",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Select",
+   "label": "State",
+   "options": "Backlog\nTodo\nIn Progress\nDone\nCancelled",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Todo"
+  },
+  {
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "label": "Priority",
+   "options": "Urgent\nHigh\nMedium\nLow\nNone",
+   "default": "None",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Fixed five values, deliberately not configurable."
+  },
+  {
+   "fieldname": "cb_wi_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "item_type",
+   "fieldtype": "Link",
+   "label": "Type",
+   "options": "TR Item Type",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "parent_item",
+   "fieldtype": "Link",
+   "label": "Parent Item",
+   "options": "TR Item",
+   "search_index": 1
+  },
+  {
+   "fieldname": "sprint",
+   "fieldtype": "Link",
+   "label": "Sprint",
+   "options": "TR Sprint",
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "sb_wi_desc",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Text Editor",
+   "label": "Description"
+  },
+  {
+   "fieldname": "sb_wi_people",
+   "fieldtype": "Section Break",
+   "label": "People"
+  },
+  {
+   "fieldname": "assignees",
+   "fieldtype": "Table",
+   "label": "Assignees",
+   "options": "TR Item Assignee"
+  },
+  {
+   "fieldname": "labels",
+   "fieldtype": "Table",
+   "label": "Labels",
+   "options": "TR Item Label"
+  },
+  {
+   "fieldname": "sb_wi_plan",
+   "fieldtype": "Section Break",
+   "label": "Planning"
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "label": "Start Date"
+  },
+  {
+   "fieldname": "target_date",
+   "fieldtype": "Date",
+   "label": "Target Date"
+  },
+  {
+   "fieldname": "cb_wi_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "estimate_points",
+   "fieldtype": "Float",
+   "label": "Estimate Points",
+   "default": "0"
+  },
+  {
+   "fieldname": "logged_hours",
+   "fieldtype": "Float",
+   "label": "Logged Hours",
+   "read_only": 1,
+   "no_copy": 1,
+   "default": "0",
+   "description": "Rolled up from Taskrail Work Log."
+  },
+  {
+   "fieldname": "is_draft",
+   "fieldtype": "Check",
+   "label": "Draft",
+   "default": "0"
+  },
+  {
+   "fieldname": "sb_wi_sys",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "item_number",
+   "fieldtype": "Int",
+   "label": "Item Number",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sort_order",
+   "fieldtype": "Float",
+   "label": "Sort Order",
+   "default": "65535",
+   "hidden": 1,
+   "no_copy": 1,
+   "description": "Float with wide gaps so drag-ordering never reindexes."
+  },
+  {
+   "fieldname": "completed_at",
+   "fieldtype": "Datetime",
+   "label": "Completed At",
+   "read_only": 1,
+   "no_copy": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-06 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Taskrail",
+ "name": "TR Item",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "permlevel": 0,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "role": "Taskrail Manager",
+   "permlevel": 0,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "role": "Taskrail User",
+   "permlevel": 0,
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "Prompt",
+ "title_field": "title",
+ "track_changes": 1,
+ "search_fields": "title,project,state",
+ "show_title_field_in_link": 1
+}

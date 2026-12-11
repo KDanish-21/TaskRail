@@ -17,6 +17,8 @@ from frappe import _
 from frappe.query_builder.functions import Max
 from frappe.utils import cint, flt, today
 
+from taskrail.constants import DEFAULT_STATE, STATE_COLORS, STATE_SEQUENCE
+
 #: Gap between neighbouring cards. Wide, so dropping between two cards is a
 #: midpoint write rather than a renumber of the column.
 SORT_ORDER_GAP = 10000.0
@@ -33,7 +35,7 @@ ITEM_FIELDS = (
 	"priority",
 	"item_type",
 	"parent_item",
-	"cycle",
+	"sprint",
 	"start_date",
 	"target_date",
 	"estimate_points",
@@ -47,17 +49,45 @@ ITEM_FIELDS = (
 #: Filters the board accepts. Anything else is ignored rather than passed
 #: through, so a caller cannot smuggle in a filter on an unrelated field.
 ALLOWED_FILTERS = frozenset(
-	{"state", "priority", "item_type", "cycle", "assignee", "label", "is_draft", "title"}
+	{"state", "priority", "item_type", "sprint", "assignee", "label", "is_draft", "title"}
 )
+
+
+def _board_states() -> list[dict]:
+	"""The board's columns.
+
+	States are a fixed Select rather than per-project records, so this is a
+	constant rather than a query. The response shape is unchanged from when they
+	were records, which is why the frontend needed no matching change.
+	"""
+	# frappe._dict, not a plain dict: get_list used to return these, and callers
+	# reach for `state.name`. Returning plain dicts would break them.
+	return [
+		frappe._dict(
+			name=state,
+			state_name=state,
+			color=STATE_COLORS.get(state),
+			sequence=index,
+			is_default=1 if state == DEFAULT_STATE else 0,
+		)
+		for index, state in enumerate(STATE_SEQUENCE)
+	]
+
+
+def _validate_state(state: str) -> None:
+	"""A Select cannot belong to another project, so the option list is the only
+	check a state needs now."""
+	if state not in STATE_SEQUENCE:
+		frappe.throw(_("{0} is not a valid state.").format(state))
 
 
 def _require_project(project: str) -> None:
 	if not project:
 		frappe.throw(_("A project is required."))
-	if not frappe.db.exists("Taskrail Project", project):
+	if not frappe.db.exists("TR Project", project):
 		frappe.throw(_("Project {0} does not exist.").format(project), frappe.DoesNotExistError)
 	# Raises PermissionError for a non-member; never returns a bare empty board.
-	frappe.has_permission("Taskrail Project", doc=project, throw=True)
+	frappe.has_permission("TR Project", doc=project, throw=True)
 
 
 def _as_dict(value) -> dict:
@@ -91,8 +121,8 @@ def _build_filters(raw: dict, project: str | None = None) -> dict:
 
 def _items_with_label(project: str, label: str) -> list[str]:
 	return frappe.get_all(
-		"Taskrail Work Item Label",
-		filters={"parenttype": "Taskrail Work Item", "label": label},
+		"TR Item Label",
+		filters={"parenttype": "TR Item", "label": label},
 		pluck="parent",
 	)
 
@@ -109,15 +139,15 @@ def _attach_children(items: list[dict]) -> None:
 		item["labels"] = []
 
 	for row in frappe.get_all(
-		"Taskrail Work Item Assignee",
-		filters={"parenttype": "Taskrail Work Item", "parent": ["in", names]},
+		"TR Item Assignee",
+		filters={"parenttype": "TR Item", "parent": ["in", names]},
 		fields=["parent", "user"],
 	):
 		by_name[row.parent]["assignees"].append(row.user)
 
 	for row in frappe.get_all(
-		"Taskrail Work Item Label",
-		filters={"parenttype": "Taskrail Work Item", "parent": ["in", names]},
+		"TR Item Label",
+		filters={"parenttype": "TR Item", "parent": ["in", names]},
 		fields=["parent", "label"],
 	):
 		by_name[row.parent]["labels"].append(row.label)
@@ -127,7 +157,7 @@ def _attach_children(items: list[dict]) -> None:
 def get_projects() -> list[dict]:
 	"""The projects this user may open, for the switcher."""
 	return frappe.get_list(
-		"Taskrail Project",
+		"TR Project",
 		fields=["name", "project_name", "project_key", "status", "lead"],
 		order_by="project_name asc",
 		limit_page_length=0,
@@ -149,30 +179,30 @@ def get_board_meta(project: str) -> dict:
 
 	return {
 		"project": frappe.db.get_value(
-			"Taskrail Project",
+			"TR Project",
 			project,
 			["name", "project_name", "project_key", "status", "lead", "default_assignee"],
 			as_dict=True,
 		),
 		"members": members,
 		"labels": frappe.get_list(
-			"Taskrail Label",
+			"TR Label",
 			filters={"project": project},
 			fields=["name", "label_name", "color"],
 			limit_page_length=0,
 		),
 		"item_types": frappe.get_list(
-			"Taskrail Item Type",
+			"TR Item Type",
 			fields=["name", "type_name", "icon", "color", "is_epic", "is_default"],
 			limit_page_length=0,
 		),
-		"cycles": frappe.get_list(
-			"Taskrail Cycle",
+		"sprints": frappe.get_list(
+			"TR Sprint",
 			filters={"project": project},
-			fields=["name", "cycle_name", "status", "start_date", "end_date"],
+			fields=["name", "sprint_name", "status", "start_date", "end_date"],
 			limit_page_length=0,
 		),
-		"priorities": frappe.get_meta("Taskrail Work Item")
+		"priorities": frappe.get_meta("TR Item")
 		.get_field("priority")
 		.options.split("\n"),
 	}
@@ -184,13 +214,7 @@ def get_board(project: str, filters: dict | str | None = None) -> dict:
 	_require_project(project)
 	raw = _as_dict(filters)
 
-	states = frappe.get_list(
-		"Taskrail State",
-		filters={"project": project},
-		fields=["name", "state_name", "state_group", "color", "sequence", "is_default"],
-		order_by="sequence asc",
-		limit_page_length=0,
-	)
+	states = _board_states()
 
 	item_filters = _build_filters(raw, project)
 	if raw.get("label"):
@@ -200,7 +224,7 @@ def get_board(project: str, filters: dict | str | None = None) -> dict:
 		item_filters["name"] = ["in", names]
 
 	items = frappe.get_list(
-		"Taskrail Work Item",
+		"TR Item",
 		filters=item_filters,
 		fields=list(ITEM_FIELDS),
 		order_by="sort_order asc",
@@ -225,7 +249,7 @@ def get_my_items(filters: dict | str | None = None) -> list[dict]:
 	item_filters["_assign"] = ["like", f"%{frappe.session.user}%"]
 
 	items = frappe.get_list(
-		"Taskrail Work Item",
+		"TR Item",
 		filters=item_filters,
 		fields=[*ITEM_FIELDS, "modified"],
 		order_by="modified desc",
@@ -242,14 +266,14 @@ def _renumber_state(project: str, state: str) -> None:
 	between two neighbours, which takes roughly fifty drops in the same slot.
 	"""
 	names = frappe.get_all(
-		"Taskrail Work Item",
+		"TR Item",
 		filters={"project": project, "state": state},
 		order_by="sort_order asc",
 		pluck="name",
 	)
 	for index, name in enumerate(names, start=1):
 		frappe.db.set_value(
-			"Taskrail Work Item",
+			"TR Item",
 			name,
 			"sort_order",
 			index * SORT_ORDER_GAP,
@@ -263,12 +287,12 @@ def _next_sort_order(project: str, state: str, prev_item: str | None, next_item:
 	`prev_item` is the card above the drop, `next_item` the card below.
 	"""
 	prev_order = (
-		flt(frappe.db.get_value("Taskrail Work Item", prev_item, "sort_order"))
+		flt(frappe.db.get_value("TR Item", prev_item, "sort_order"))
 		if prev_item
 		else None
 	)
 	next_order = (
-		flt(frappe.db.get_value("Taskrail Work Item", next_item, "sort_order"))
+		flt(frappe.db.get_value("TR Item", next_item, "sort_order"))
 		if next_item
 		else None
 	)
@@ -285,7 +309,7 @@ def _next_sort_order(project: str, state: str, prev_item: str | None, next_item:
 	if next_order is not None:
 		return next_order - SORT_ORDER_GAP
 
-	table = frappe.qb.DocType("Taskrail Work Item")
+	table = frappe.qb.DocType("TR Item")
 	result = (
 		frappe.qb.from_(table)
 		.select(Max(table.sort_order))
@@ -308,12 +332,11 @@ def move_item(
 	Completed or Cancelled state has to run the controller that stamps
 	completed_at, and the move should appear in the item's history.
 	"""
-	doc = frappe.get_doc("Taskrail Work Item", name)
+	doc = frappe.get_doc("TR Item", name)
 	doc.check_permission("write")
 
 	if state and state != doc.state:
-		if frappe.db.get_value("Taskrail State", state, "project") != doc.project:
-			frappe.throw(_("State {0} does not belong to project {1}.").format(state, doc.project))
+		_validate_state(state)
 		doc.state = state
 
 	doc.sort_order = _next_sort_order(doc.project, doc.state, prev_item, next_item)
@@ -334,7 +357,7 @@ def set_assignees(name: str, users: list | str | None = None) -> dict:
 		users = frappe.parse_json(users)
 	users = users or []
 
-	doc = frappe.get_doc("Taskrail Work Item", name)
+	doc = frappe.get_doc("TR Item", name)
 	doc.check_permission("write")
 
 	doc.assignees = []
@@ -358,7 +381,7 @@ def log_hours(
 	Logging for someone else is a lead's job, so it needs write access to the
 	item rather than merely read.
 	"""
-	item = frappe.get_doc("Taskrail Work Item", work_item)
+	item = frappe.get_doc("TR Item", work_item)
 	item.check_permission("read")
 
 	if user and user != frappe.session.user:
@@ -366,7 +389,7 @@ def log_hours(
 
 	log = frappe.get_doc(
 		{
-			"doctype": "Taskrail Work Log",
+			"doctype": "TR Work Log",
 			"work_item": work_item,
 			"user": user or frappe.session.user,
 			"log_date": log_date or today(),
@@ -381,16 +404,16 @@ def log_hours(
 		"hours": log.hours,
 		"log_date": str(log.log_date),
 		"logged_hours": flt(
-			frappe.db.get_value("Taskrail Work Item", work_item, "logged_hours")
+			frappe.db.get_value("TR Item", work_item, "logged_hours")
 		),
 	}
 
 
 @frappe.whitelist()
 def get_work_logs(work_item: str, limit: int = 50) -> list[dict]:
-	frappe.get_doc("Taskrail Work Item", work_item).check_permission("read")
+	frappe.get_doc("TR Item", work_item).check_permission("read")
 	return frappe.get_list(
-		"Taskrail Work Log",
+		"TR Work Log",
 		filters={"work_item": work_item},
 		fields=["name", "user", "log_date", "hours", "description"],
 		order_by="log_date desc, creation desc",
@@ -406,7 +429,7 @@ EDITABLE_FIELDS = frozenset(
 		"description",
 		"priority",
 		"item_type",
-		"cycle",
+		"sprint",
 		"parent_item",
 		"start_date",
 		"target_date",
@@ -435,7 +458,7 @@ def create_item(
 	if isinstance(assignees, str):
 		assignees = frappe.parse_json(assignees)
 
-	doc = frappe.new_doc("Taskrail Work Item")
+	doc = frappe.new_doc("TR Item")
 	doc.update(
 		{
 			"project": project,
@@ -463,7 +486,7 @@ def create_item(
 def update_item(name: str, values: dict | str | None = None) -> dict:
 	"""Apply an allowlisted set of field changes to one item."""
 	changes = _as_dict(values)
-	doc = frappe.get_doc("Taskrail Work Item", name)
+	doc = frappe.get_doc("TR Item", name)
 	doc.check_permission("write")
 
 	rejected = set(changes) - EDITABLE_FIELDS
@@ -471,8 +494,7 @@ def update_item(name: str, values: dict | str | None = None) -> dict:
 		frappe.throw(_("These fields cannot be edited here: {0}").format(", ".join(sorted(rejected))))
 
 	if changes.get("state"):
-		if frappe.db.get_value("Taskrail State", changes["state"], "project") != doc.project:
-			frappe.throw(_("State {0} does not belong to project {1}.").format(changes["state"], doc.project))
+		_validate_state(changes["state"])
 
 	doc.update(changes)
 	doc.save()
@@ -483,7 +505,7 @@ def update_item(name: str, values: dict | str | None = None) -> dict:
 @frappe.whitelist()
 def get_item(name: str) -> dict:
 	"""One item, with its children flattened the way the board sends them."""
-	doc = frappe.get_doc("Taskrail Work Item", name)
+	doc = frappe.get_doc("TR Item", name)
 	doc.check_permission("read")
 	data = doc.as_dict()
 	data["assignees"] = [row.user for row in doc.assignees]
@@ -498,12 +520,12 @@ def create_project(
 	description: str | None = None,
 	members: list | str | None = None,
 ) -> dict:
-	"""Create a project. Needs `create` on Taskrail Project, so Taskrail User
+	"""Create a project. Needs `create` on TR Project, so Taskrail User
 	cannot; the caller becomes its lead, and so its first member."""
 	if isinstance(members, str):
 		members = frappe.parse_json(members)
 
-	doc = frappe.new_doc("Taskrail Project")
+	doc = frappe.new_doc("TR Project")
 	doc.update(
 		{
 			"project_name": project_name,

@@ -182,12 +182,11 @@ website_route_rules = [
 #: reports and the REST list routes; has_permission closes get_doc, the
 #: single-record REST route, save and delete.
 _SCOPED_DOCTYPES = (
-	"Taskrail Project",
-	"Taskrail Work Item",
-	"Taskrail Work Log",
-	"Taskrail Cycle",
-	"Taskrail State",
-	"Taskrail Label",
+	"TR Project",
+	"TR Item",
+	"TR Work Log",
+	"TR Sprint",
+	"TR Label",
 )
 
 permission_query_conditions = {

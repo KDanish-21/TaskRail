@@ -28,7 +28,7 @@ DEFAULT_ITEM_TYPES = [
 #: Added only when ERPNext is installed. Taskrail owns execution; ERPNext keeps
 #: owning the money, so we link rather than duplicate its costing fields.
 ERPNEXT_BRIDGE_FIELDS = {
-    "Taskrail Project": [
+    "TR Project": [
         {
             "fieldname": "erpnext_bridge_section",
             "fieldtype": "Section Break",
@@ -44,13 +44,13 @@ ERPNEXT_BRIDGE_FIELDS = {
             "description": "Costing, billing and margin stay in ERPNext.",
         },
     ],
-    "Taskrail Work Item": [
+    "TR Item": [
         {
             "fieldname": "erpnext_task",
             "fieldtype": "Link",
             "label": "ERPNext Task",
             "options": "Task",
-            "insert_after": "external_id",
+            "insert_after": "completed_at",
             "read_only": 1,
             "description": "Set when hours for this item are booked against an "
             "ERPNext Task.",
@@ -74,9 +74,9 @@ def create_roles():
 
 def create_default_item_types():
     for item_type in DEFAULT_ITEM_TYPES:
-        if frappe.db.exists("Taskrail Item Type", item_type["type_name"]):
+        if frappe.db.exists("TR Item Type", item_type["type_name"]):
             continue
-        frappe.get_doc({"doctype": "Taskrail Item Type", **item_type}).insert(
+        frappe.get_doc({"doctype": "TR Item Type", **item_type}).insert(
             ignore_permissions=True
         )
 

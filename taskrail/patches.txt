@@ -1,12 +1,9 @@
 [pre_model_sync]
 # Patches added in this section will be executed before doctypes are migrated
 # Read docs to understand patches: https://docs.frappe.io/framework/user/en/database-migrations
-# Roles must exist before the DocPerm rows that reference them are synced.
-taskrail.patches.v0_1.create_roles
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
-taskrail.patches.v0_1.rename_projects_to_key
 
 [post_fixture_sync]
 # Patches added in this section will be executed after fixtures and customizations

@@ -21,24 +21,23 @@ from pypika.terms import Bracket, Criterion
 #: a member of, which is the point of the role.
 BYPASS_ROLES = frozenset({"Taskrail Manager", "System Manager", "Administrator"})
 
-#: DocTypes carrying a `project` Link, scoped through it. `Taskrail Item Type` is
+#: DocTypes carrying a `project` Link, scoped through it. `TR Item Type` is
 #: deliberately absent: it is global configuration, shared by every project.
 PROJECT_SCOPED_DOCTYPES = frozenset(
 	{
-		"Taskrail Work Item",
-		"Taskrail Work Log",
-		"Taskrail Cycle",
-		"Taskrail State",
-		"Taskrail Label",
+		"TR Item",
+		"TR Work Log",
+		"TR Sprint",
+		"TR Label",
 	}
 )
 
 
 #: Where to recover the project when a doc's own `project` field is not yet set.
-#: Taskrail Work Log fetches `project` from its work item, and fetch_from values
+#: TR Work Log fetches `project` from its work item, and fetch_from values
 #: are filled during validate — but create permission is checked before that, so
 #: at that moment the field is empty and must be derived from the link instead.
-PROJECT_FALLBACK = {"Taskrail Work Log": ("work_item", "Taskrail Work Item")}
+PROJECT_FALLBACK = {"TR Work Log": ("work_item", "TR Item")}
 
 
 def _can_bypass(user: str) -> bool:
@@ -53,12 +52,12 @@ def _member_projects(user: str) -> QueryBuilder:
 	Kept as a subquery on purpose: materialising it would inline one string
 	literal per project into every list query.
 	"""
-	member = frappe.qb.DocType("Taskrail Project Member")
+	member = frappe.qb.DocType("TR Project Member")
 	return (
 		frappe.qb.from_(member)
 		.select(member.parent)
 		.where(
-			(member.parenttype == "Taskrail Project")
+			(member.parenttype == "TR Project")
 			& (member.parentfield == "members")
 			& (member.user == user)
 		)
@@ -66,7 +65,7 @@ def _member_projects(user: str) -> QueryBuilder:
 
 
 def _led_projects(user: str) -> QueryBuilder:
-	project = frappe.qb.DocType("Taskrail Project")
+	project = frappe.qb.DocType("TR Project")
 	return frappe.qb.from_(project).select(project.name).where(project.lead == user)
 
 
@@ -87,7 +86,7 @@ def get_permission_query_conditions(user: str | None = None, doctype: str | None
 	if not doctype or _can_bypass(user):
 		return None
 
-	if doctype == "Taskrail Project":
+	if doctype == "TR Project":
 		return _visible_project_criterion(doctype, "name", user)
 
 	if doctype in PROJECT_SCOPED_DOCTYPES:
@@ -100,12 +99,12 @@ def is_project_member(project: str, user: str) -> bool:
 	"""Deliberately reads past permissions: this is the check itself."""
 	if not project:
 		return False
-	if frappe.db.get_value("Taskrail Project", project, "lead") == user:
+	if frappe.db.get_value("TR Project", project, "lead") == user:
 		return True
 	return bool(
 		frappe.db.exists(
-			"Taskrail Project Member",
-			{"parenttype": "Taskrail Project", "parent": project, "user": user},
+			"TR Project Member",
+			{"parenttype": "TR Project", "parent": project, "user": user},
 		)
 	)
 
@@ -113,11 +112,11 @@ def is_project_member(project: str, user: str) -> bool:
 def get_effective_members(project: str) -> list[str]:
 	"""Everyone who may work on the project: its members plus its lead."""
 	users = frappe.get_all(
-		"Taskrail Project Member",
-		filters={"parenttype": "Taskrail Project", "parent": project},
+		"TR Project Member",
+		filters={"parenttype": "TR Project", "parent": project},
 		pluck="user",
 	)
-	lead = frappe.db.get_value("Taskrail Project", project, "lead")
+	lead = frappe.db.get_value("TR Project", project, "lead")
 	if lead and lead not in users:
 		users.append(lead)
 	return users
@@ -146,7 +145,7 @@ def has_permission(doc, ptype: str | None = None, user: str | None = None) -> bo
 	if _can_bypass(user):
 		return True
 
-	if doc.doctype == "Taskrail Project":
+	if doc.doctype == "TR Project":
 		if doc.get("lead") == user:
 			return True
 		if any(row.user == user for row in doc.get("members") or []):

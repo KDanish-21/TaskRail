@@ -84,8 +84,8 @@ function projectTitle(key) {
   return projects.value.find((p) => p.name === key)?.project_name || key
 }
 
-/** States are named `<PROJECT>-<state>`; only the state reads usefully here. */
+/** States are plain values now, so there is no project prefix to strip. */
 function stateName(name) {
-  return (name || '').replace(/^[^-]+-/, '')
+  return name || ''
 }
 </script>

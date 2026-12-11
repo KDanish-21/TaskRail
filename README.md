@@ -30,11 +30,13 @@ underneath — which is exactly what a Frappe bench already has.
 
 These are deliberate and load-bearing. Changing them later is expensive.
 
-**States carry a fixed semantic group.** A `Taskrail State` has a user-chosen
-name and one of six immutable groups: `Backlog`, `Unstarted`, `Started`,
-`Completed`, `Cancelled`, `Triage`. Every board, chart and filter keys off the
-*group*, never the name. This buys per-project configurability without Jira's
-workflow-scheme sprawl.
+**States are one fixed set, for now.** `TR Item.state` is a Select over
+`Backlog`, `Todo`, `In Progress`, `Done`, `Cancelled`, declared once in
+`taskrail/constants.py`. Per-project workflows were designed and then
+deliberately dropped from v1: they cost a DocType, per-project seeding and a
+semantic-group indirection, for a feature no one had asked for yet. The path
+back is written down in that module's docstring — one patch to create the
+records, one to rewrite the values, then flip the field to a Link.
 
 **Own DocTypes, not an extension of ERPNext `Task`.** ERPNext's `Task.status` is
 a hardcoded Select with status strings baked into its server logic. Every Frappe
@@ -72,26 +74,35 @@ known gap: changing assignment *from* the Desk sidebar does not write back into
 condition alone is cosmetic, because `frappe.get_all` and every `frappe.db`
 read bypass it.
 
-**Per-project feature toggles.** Cycles, modules, estimates, time tracking and
-intake are off unless a project turns them on. A new project should be simple.
+**No speculative fields.** The schema carried six `enable_*` toggles, import
+keys and a burndown snapshot that nothing read — six checkboxes on the project
+form that did nothing when clicked. They are gone. Fields come back when
+something reads them.
 
 ## Data model
 
 | DocType | Purpose |
 |---|---|
-| `Taskrail Project` | Container. Project key for item IDs, feature toggles, item counter. |
-| `Taskrail Project Member` | Who may see and work on a project. Access is decided here. |
-| `Taskrail State` | Per-project state with one of six fixed groups. |
-| `Taskrail Work Item` | The core record. Named `KEY-123` per project. |
-| `Taskrail Item Type` | Epic / Story / Task / Bug. Epic is a flag, not a table. |
-| `Taskrail Cycle` | Sprint. Burndown is materialised into `progress_snapshot`. |
-| `Taskrail Label` | Per-project labels. |
-| `Taskrail Relation` | Typed links: Blocks / Blocked By / Relates To / Duplicates. |
-| `Taskrail Work Log` | Hours against a work item, rolled up onto it. |
+| `TR Project` | Container. Keyed on the project key, which numbers the items. |
+| `TR Project Member` | Who may see and work on a project. Access is decided here. |
+| `TR Item` | The core record. Named `KEY-123` per project. |
+| `TR Item Assignee` | Who is on an item. Mirrored into Frappe's ToDo. |
+| `TR Item Label` | Joins items to labels. |
+| `TR Item Type` | Epic / Story / Task / Bug. Epic is a flag, not a table. |
+| `TR Label` | Per-project labels. |
+| `TR Sprint` | A sprint, with dates. |
+| `TR Work Log` | Hours against an item, rolled up onto it. |
+
+DocType names carry a `TR` prefix because `Project`, `Item` and `Task` all
+belong to Frappe or ERPNext, and DocType names are unique per site.
 
 ## Installation
 
 Requires Frappe v16 or later.
+
+> **Pre-1.0:** DocTypes were renamed to the `TR` prefix in December 2026 and
+> two were removed. There is no migration — if you installed before that,
+> uninstall and reinstall the app.
 
 ```bash
 bench get-app https://github.com/KDanish-21/TaskRail.git
@@ -163,7 +174,7 @@ detection, portfolio rollup, planning-grade Gantt, workload-by-person.
 Explicitly not planned: Jira's scheme layer cake, components, dozens of
 dashboard gadget types, native mobile apps, or GraphQL alongside REST.
 
-`Taskrail Work Log` is deliberately *not* a time tracker competing with ERPNext
+`TR Work Log` is deliberately *not* a time tracker competing with ERPNext
 `Timesheet`: it is one number against one ticket, so the app stands alone on a
 bench without ERPNext. Where ERPNext is present, a bridge that books those hours
 onto a `Timesheet` belongs in a later release.

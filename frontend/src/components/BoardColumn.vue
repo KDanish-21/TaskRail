@@ -3,7 +3,7 @@
     <header class="flex items-center gap-2 px-3 py-2.5">
       <span
         class="h-2 w-2 shrink-0 rounded-full"
-        :style="{ backgroundColor: state.color || groupColor }"
+        :style="{ backgroundColor: state.color }"
       />
       <h2 class="truncate text-[13px] font-semibold text-gray-700">
         {{ state.state_name }}
@@ -45,11 +45,11 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import Sortable from 'sortablejs'
 import WorkItemCard from './WorkItemCard.vue'
 
-const props = defineProps({
+defineProps({
   state: { type: Object, required: true },
   items: { type: Array, default: () => [] },
   members: { type: Array, default: () => [] },
@@ -58,18 +58,6 @@ const emit = defineEmits(['open', 'add', 'move'])
 
 const list = ref(null)
 let sortable = null
-
-//: Fallback dots when a state has no colour set, keyed on the semantic group
-//: rather than the name, since names are user-editable.
-const GROUP_COLORS = {
-  Backlog: '#94a3b8',
-  Unstarted: '#64748b',
-  Started: '#f59e0b',
-  Completed: '#10b981',
-  Cancelled: '#ef4444',
-  Triage: '#8b5cf6',
-}
-const groupColor = computed(() => GROUP_COLORS[props.state.state_group] || '#94a3b8')
 
 onMounted(() => {
   sortable = Sortable.create(list.value, {
