@@ -50,6 +50,19 @@ class TRProject(Document):
 				return
 		self.append("members", {"user": self.lead, "role": "Lead"})
 
+	def on_update(self):
+		self.report_onboarding_progress()
+
+	def report_onboarding_progress(self):
+		"""A project with somebody besides its lead means the team step is done.
+
+		Members are child rows, so Frappe's own completion check cannot see them.
+		"""
+		from taskrail.onboarding import STEP_INVITE_TEAM, mark_step_done
+
+		if len(self.members or []) > 1:
+			mark_step_done(STEP_INVITE_TEAM)
+
 	def on_trash(self):
 		"""Work items are data and block the delete; the rest is configuration
 		that belongs to the project and goes with it. Without this the states

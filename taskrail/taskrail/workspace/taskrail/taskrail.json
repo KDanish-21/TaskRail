@@ -1,0 +1,168 @@
+{
+ "charts": [
+  {
+   "chart_name": "Items by State",
+   "label": "Items by State"
+  },
+  {
+   "chart_name": "Items by Priority",
+   "label": "Items by Priority"
+  },
+  {
+   "chart_name": "Items Created",
+   "label": "Items Created"
+  },
+  {
+   "chart_name": "Items Completed",
+   "label": "Items Completed"
+  },
+  {
+   "chart_name": "Hours Logged",
+   "label": "Hours Logged"
+  }
+ ],
+ "content": "[{\"id\": \"trOnboard01\", \"type\": \"onboarding\", \"data\": {\"onboarding_name\": \"Taskrail Onboarding\", \"col\": 12}}, {\"id\": \"trHeadGo001\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Go to</b></span>\", \"col\": 12}}, {\"id\": \"trScBoard01\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Open Board\", \"col\": 3}}, {\"id\": \"trScProj001\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Projects\", \"col\": 3}}, {\"id\": \"trScItem001\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Items\", \"col\": 3}}, {\"id\": \"trScSprnt01\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sprints\", \"col\": 3}}, {\"id\": \"trHeadNow01\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Right now</b></span>\", \"col\": 12}}, {\"id\": \"trCdOpen001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Items\", \"col\": 3}}, {\"id\": \"trCdProg001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"In Progress\", \"col\": 3}}, {\"id\": \"trCdOver001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Overdue Items\", \"col\": 3}}, {\"id\": \"trCdHours01\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Hours This Month\", \"col\": 3}}, {\"id\": \"trHeadMix01\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>The mix</b></span>\", \"col\": 12}}, {\"id\": \"trChState01\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Items by State\", \"col\": 6}}, {\"id\": \"trChPrio001\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Items by Priority\", \"col\": 6}}, {\"id\": \"trHeadFlow1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Flow</b></span>\", \"col\": 12}}, {\"id\": \"trChMade001\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Items Created\", \"col\": 6}}, {\"id\": \"trChDone001\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Items Completed\", \"col\": 6}}, {\"id\": \"trChHours01\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Hours Logged\", \"col\": 12}}, {\"id\": \"trHeadMan01\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Manage</b></span>\", \"col\": 12}}, {\"id\": \"trCardMan01\", \"type\": \"card\", \"data\": {\"card_name\": \"Taskrail\", \"col\": 4}}]",
+ "creation": "2026-12-12 10:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "folder-kanban",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "Taskrail",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Taskrail",
+   "link_count": 6,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Project",
+   "link_count": 0,
+   "link_to": "TR Project",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Item",
+   "link_count": 0,
+   "link_to": "TR Item",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sprint",
+   "link_count": 0,
+   "link_to": "TR Sprint",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Label",
+   "link_count": 0,
+   "link_to": "TR Label",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Work Log",
+   "link_count": 0,
+   "link_to": "TR Work Log",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Item Type",
+   "link_count": 0,
+   "link_to": "TR Item Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-12 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Taskrail",
+ "name": "Taskrail",
+ "number_cards": [
+  {
+   "label": "Open Items",
+   "number_card_name": "Open Items"
+  },
+  {
+   "label": "In Progress",
+   "number_card_name": "In Progress"
+  },
+  {
+   "label": "Overdue Items",
+   "number_card_name": "Overdue Items"
+  },
+  {
+   "label": "Hours This Month",
+   "number_card_name": "Hours This Month"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "restrict_to_domain": "",
+ "roles": [],
+ "sequence_id": 20.0,
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "label": "Open Board",
+   "type": "URL",
+   "url": "/taskrail"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Projects",
+   "link_to": "TR Project",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "format": "{} open",
+   "label": "Items",
+   "link_to": "TR Item",
+   "stats_filter": "{\"state\": [\"not in\", [\"Done\", \"Cancelled\"]]}",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "doc_view": "List",
+   "label": "Sprints",
+   "link_to": "TR Sprint",
+   "type": "DocType"
+  }
+ ],
+ "standard": 1,
+ "title": "Taskrail",
+ "type": "Workspace"
+}

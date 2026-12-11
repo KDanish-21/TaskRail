@@ -1,0 +1,20 @@
+{
+ "action": "Go to Page",
+ "action_label": "Open the Board",
+ "creation": "2026-12-12 10:00:00.000000",
+ "description": "Assigned items show up under **My tickets** for whoever is on them, and in their Frappe notifications. Assigning is quickest on the board \u2014 open it and use the assignee picker on a card.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "modified": "2026-12-12 10:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "Assign an Item",
+ "owner": "Administrator",
+ "path": "/taskrail",
+ "show_form_tour": 0,
+ "title": "Assign the work",
+ "validate_action": 1
+}

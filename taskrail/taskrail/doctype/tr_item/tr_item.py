@@ -76,6 +76,12 @@ class TRItem(Document):
 		desired = {row.user for row in self.assignees or [] if row.user}
 		current = set(frappe.parse_json(self.get("_assign") or "[]") or [])
 
+		if desired:
+			# Assignees are child rows too, so the onboarding step needs telling.
+			from taskrail.onboarding import STEP_ASSIGN_ITEM, mark_step_done
+
+			mark_step_done(STEP_ASSIGN_ITEM)
+
 		for user in sorted(desired - current):
 			assign_to._add(
 				{

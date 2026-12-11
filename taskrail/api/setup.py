@@ -1,39 +1,38 @@
 # Copyright (c) 2026, Danish Khan and contributors
 # For license information, please see license.txt
 
-"""First-run setup state.
+"""First-run setup state, for the board's corner checklist.
 
-Status is derived from the data on every call, never stored. Storing it would go
-stale the moment someone deleted their only project, and the checklist would
-keep claiming the site was set up. Only the dismissal is stored, because that is
-a preference rather than a fact.
+There are two setup surfaces — the native onboarding widget on the Desk
+workspace, and the checklist in the bottom-left of the board — and they must
+never disagree about what is done. So this does not compute anything of its own:
+it reads the same `Onboarding Step` records the widget reads, through Frappe's
+own `get_step_details`, which applies the one completion rule
+(`is_complete or is_work_done()`) in one place.
 
-Every query here goes through `frappe.get_list`, so each user sees their own
-truth: the scoping hooks apply, and a user who belongs to nothing sees nothing.
-`frappe.get_all` would hardcode `ignore_permissions=True` and report another
-team's project as this user's progress.
+That also means completion is site-wide rather than per-user, as it is for every
+Frappe app. Dismissal stays per user, because that is a preference rather than a
+fact about the site.
 """
 
-from collections import Counter
+import re
 
 import frappe
-from frappe import _
 
 #: Stored per user via frappe.defaults, so no DocType is needed for a flag.
 DISMISS_KEY = "taskrail_setup_dismissed"
 
-STEP_LABELS = {
-	"create_project": _("Create a project"),
-	"invite_team": _("Invite your team"),
-	"add_items": _("Add your first items"),
-	"assign_work": _("Assign work"),
-}
+ONBOARDING = "Taskrail Onboarding"
 
-STEP_HINTS = {
-	"create_project": _("A project holds your work items and decides who can see them."),
-	"invite_team": _("Only project members can be assigned work."),
-	"add_items": _("Items are the cards on your board."),
-	"assign_work": _("Assigned work shows up under My tickets."),
+#: The keys the board's checklist dispatches on, per shipped step name. Keeping
+#: the keys stable means App.vue's "Go" handler does not care what the steps are
+#: called.
+STEP_KEYS = {
+	"Create a Project": "create_project",
+	"Invite Your Team": "invite_team",
+	"Create a Work Item": "add_items",
+	"Assign an Item": "assign_work",
+	"Log Time": "log_time",
 }
 
 
@@ -41,7 +40,7 @@ STEP_HINTS = {
 def get_setup_status() -> dict:
 	"""What is left to do, for this user, right now."""
 	# TR Project grants `create` to Taskrail Manager only. Without this the
-	# wizard would walk a plain user into a permission error on step one.
+	# checklist would list things a plain user is not allowed to do.
 	can_manage = bool(frappe.has_permission("TR Project", "create"))
 
 	projects = frappe.get_list(
@@ -51,66 +50,70 @@ def get_setup_status() -> dict:
 		limit_page_length=0,
 	)
 
-	done = {
-		"create_project": bool(projects),
-		"invite_team": _has_a_staffed_project(projects),
-		"add_items": bool(frappe.get_list("TR Item", fields=["name"], limit_page_length=1)),
-		"assign_work": _has_an_assignment(),
-	}
-
-	steps = [
-		{
-			"key": key,
-			"label": STEP_LABELS[key],
-			"hint": STEP_HINTS[key],
-			"done": done[key],
-		}
-		for key in STEP_LABELS
-	]
+	steps = get_steps()
 
 	return {
 		"can_manage": can_manage,
 		"dismissed": bool(frappe.defaults.get_user_default(DISMISS_KEY)),
-		"complete": all(done.values()),
+		# Optional steps are excluded here as well as in Frappe's own rollup, so
+		# the board and the widget agree on "finished".
+		"complete": bool(steps) and all(step["done"] for step in steps),
 		"steps": steps,
-		"remaining": sum(1 for s in steps if not s["done"]),
+		"remaining": sum(1 for step in steps if not step["done"]),
 		"project": projects[0]["name"] if projects else None,
 		"projects": projects,
 	}
 
 
-def _has_a_staffed_project(projects: list[dict]) -> bool:
-	"""True once some visible project has someone besides its lead.
+def get_steps() -> list[dict]:
+	"""The onboarding's required steps, in order, as the checklist wants them.
 
-	The member rows are read with `get_all`, which ignores permissions — safe
-	only because `projects` has already been narrowed to what this user can see.
+	Optional steps are left out: the corner checklist is about getting to a
+	working board, and the Desk widget already shows the extras.
 	"""
-	if not projects:
-		return False
+	if not frappe.db.exists("Module Onboarding", ONBOARDING):
+		return []
+
+	from frappe.desk.doctype.onboarding_step.onboarding_step import get_step_details
 
 	rows = frappe.get_all(
-		"TR Project Member",
-		filters={"parenttype": "TR Project", "parent": ["in", [p["name"] for p in projects]]},
-		fields=["parent"],
-		limit_page_length=0,
+		"Onboarding Step Map",
+		filters={"parenttype": "Module Onboarding", "parent": ONBOARDING, "is_optional": 0},
+		fields=["step", "idx"],
+		order_by="idx asc",
 	)
-	return any(count > 1 for count in Counter(row.parent for row in rows).values())
 
-
-def _has_an_assignment() -> bool:
-	"""True once a visible item has somebody on it.
-
-	`_assign` holds a JSON list, and removing the last assignee leaves `"[]"`
-	behind rather than NULL — so "is set" would count an item nobody is on.
-	"""
-	return bool(
-		frappe.get_list(
-			"TR Item",
-			filters={"_assign": ["not in", ["", "[]"]]},
-			fields=["name"],
-			limit_page_length=1,
+	steps = []
+	for row in rows:
+		# get_step_details loads the doc directly, so it does not need the caller
+		# to hold read permission on Onboarding Step — which a Taskrail User
+		# would not.
+		detail = get_step_details(row.step)
+		steps.append(
+			{
+				"key": STEP_KEYS.get(row.step, frappe.scrub(row.step)),
+				"step": row.step,
+				"label": detail.get("title") or row.step,
+				"hint": _first_sentence(detail.get("description")),
+				"done": bool(detail.get("is_complete")),
+			}
 		)
-	)
+	return steps
+
+
+def _first_sentence(markdown: str | None) -> str:
+	"""A one-line hint from a step's Markdown description.
+
+	The corner checklist has room for a sentence, not a paragraph, and the step
+	descriptions are written for the Desk widget, which renders full Markdown.
+	"""
+	if not markdown:
+		return ""
+	text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", markdown)  # links -> their text
+	text = re.sub(r"[*_`]+", "", text)  # bold, italic, code
+	text = " ".join(text.split())
+	sentence = re.split(r"(?<=[.!?])\s", text, maxsplit=1)[0]
+	return sentence
 
 
 @frappe.whitelist(methods=["POST"])

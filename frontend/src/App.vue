@@ -41,6 +41,14 @@
             </option>
           </select>
           <Button variant="subtle" @click="showNewProject = true">New project</Button>
+          <!-- Leaves the SPA for the Desk, so a plain anchor rather than
+               router-link. /desk is canonical here; /app/* only redirects. -->
+          <a
+            href="/desk/taskrail"
+            class="rounded-md px-2.5 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
+          >
+            Workspace
+          </a>
         </div>
       </header>
 
@@ -69,7 +77,6 @@
         @dismiss="skipSetup"
       />
 
-      <SetupWizard v-if="showWizard" @skip="skipSetup" @done="onWizardDone" />
     </div>
   </FrappeUIProvider>
 </template>
@@ -81,7 +88,6 @@ import { Button, FrappeUIProvider } from 'frappe-ui'
 import NewProjectDialog from '@/components/NewProjectDialog.vue'
 import ProjectMembersPanel from '@/components/ProjectMembersPanel.vue'
 import SetupChecklist from '@/components/SetupChecklist.vue'
-import SetupWizard from '@/components/SetupWizard.vue'
 import { dismissSetup } from '@/api'
 import {
   loadSession,
@@ -100,19 +106,6 @@ const isMyItems = computed(() => route.name === 'MyItems')
 const activeProject = computed(() => route.params.project || '')
 
 onMounted(loadSession)
-
-/**
- * The full-screen wizard is only for a genuinely empty start. Once a project
- * exists the checklist carries the remaining steps, so the two never compete
- * for the screen.
- */
-const showWizard = computed(
-  () =>
-    setup.value &&
-    setup.value.can_manage &&
-    !setup.value.dismissed &&
-    !setup.value.projects.length,
-)
 
 /** Each step's Go opens the thing that already does the job. */
 async function onSetupStep(key) {
@@ -135,10 +128,6 @@ async function skipSetup() {
   await refreshSetup()
 }
 
-async function onWizardDone(project) {
-  await Promise.all([refreshProjects(), refreshSetup()])
-  router.push({ name: 'Board', params: { project: project.name } })
-}
 
 function goToProject(name) {
   if (name) router.push({ name: 'Board', params: { project: name } })

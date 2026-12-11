@@ -132,27 +132,65 @@ Then open `/taskrail` on your site and grant people the roles below.
 
 Both are created on install. Without one of them a user sees nothing, by design.
 
+## The workspace
+
+Taskrail has a Desk workspace at **`/desk/taskrail`**, and it is the app's front
+door: the Frappe apps screen points there. It carries the onboarding checklist,
+four number cards, five charts, a shortcut to the board and links to every
+DocType. The board links back from its header.
+
+| Chart | Reads |
+|---|---|
+| Items by State | `TR Item.state`, grouped |
+| Items by Priority | `TR Item.priority`, grouped |
+| Items Created | new items per week |
+| Items Completed | `completed_at` per week — read it against the one above |
+| Hours Logged | `TR Work Log.hours` per week |
+
+Charts and cards aggregate through `frappe.get_list`, so the record scoping
+applies to them: everyone's numbers cover their own projects and nothing else.
+A manager, who can see every project, sees every project's totals.
+
+The board shortcut opens in a new tab. That is Frappe's behaviour for any
+`type: "URL"` shortcut, not a choice we made here.
+
 ## First run
 
-Open `/taskrail` on a fresh install and a four-step wizard walks you from an
-empty site to a working board: create a project, invite people, add some items,
-assign them. Skip is always available.
+Setup is Frappe's own onboarding widget, at the top of the workspace — the same
+mechanism ERPNext uses for Stock or Accounts, shipped as a `Module Onboarding`
+and five `Onboarding Step` records.
 
-After that a checklist sits in the bottom-left corner until setup is finished,
-with a **Go** on whichever step is next. Its state is derived from your data on
-every request rather than stored, so deleting your only project correctly brings
-the step back, and nobody can be left looking at a checklist that disagrees with
-their site.
+| Step | Finishes when |
+|---|---|
+| Create your first project | a `TR Project` exists |
+| Add people to the project | a project has somebody besides its lead |
+| Create your first work item | a `TR Item` exists |
+| Assign the work | an item has an assignee |
+| Log some time *(optional)* | a `TR Work Log` exists |
 
-Both surfaces are hidden from anyone who cannot act on them: creating a project
-needs `Taskrail Manager`, so a plain `Taskrail User` sees neither. They get
-"you are not in any project yet" instead, because projects are private to their
-members and there is nothing for them to do but wait to be added.
+Frappe derives three of those itself, by querying the DocType the step names —
+so a project created by anyone, at any time, finishes its step without a soul
+opening the widget. The other two ask for a **child table row**, a project member
+and an item assignee, and a row is not a document, so there is nothing for Frappe
+to query. Left alone those two would tick the moment you clicked them. Instead
+the controller that does the work reports it (`taskrail/onboarding.py`), which is
+the only part of the onboarding written by hand.
+
+Progress is site-wide, as it is for every Frappe app: these are fields on shared
+records, not per-user state. One person finishing setup finishes it for the site.
+Reset it from the **Module Onboarding** form.
+
+The board carries the same checklist in its bottom-left corner, reading the same
+records through the same completion rule, so the two can never disagree. It is
+hidden from anyone who cannot act on it: creating a project needs
+`Taskrail Manager`, so a plain `Taskrail User` gets "you are not in any project
+yet" instead — projects are private to their members, and there is nothing for
+them to do but wait to be added.
 
 **Adding members** is on the board's **Members** button. Membership is the only
 thing that grants access, and removing somebody also drops their assignments —
-otherwise they would keep appearing as the assignee of work in a project they
-can no longer open.
+otherwise they would keep appearing as the assignee of work in a project they can
+no longer open.
 
 ## Development
 

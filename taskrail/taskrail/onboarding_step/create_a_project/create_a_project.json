@@ -1,0 +1,21 @@
+{
+ "action": "Create Entry",
+ "action_label": "New Project",
+ "creation": "2026-12-12 10:00:00.000000",
+ "description": "A project holds its own items, its own members and its own board. The **key** you give it numbers every item inside it, as in `WEB-1`, and becomes the project's permanent ID \u2014 so pick it deliberately.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "modified": "2026-12-12 10:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "Create a Project",
+ "owner": "Administrator",
+ "reference_document": "TR Project",
+ "show_form_tour": 0,
+ "show_full_form": 1,
+ "title": "Create your first project",
+ "validate_action": 1
+}

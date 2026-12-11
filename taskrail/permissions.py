@@ -21,6 +21,20 @@ from pypika.terms import Bracket, Criterion
 #: a member of, which is the point of the role.
 BYPASS_ROLES = frozenset({"Taskrail Manager", "System Manager", "Administrator"})
 
+#: Holding either role is what puts Taskrail on someone's apps screen.
+APP_ROLES = frozenset({"Taskrail Manager", "Taskrail User"})
+
+
+def has_app_permission() -> bool:
+	"""Whether Taskrail shows on the Desk apps screen, for `add_to_apps_screen`.
+
+	This is visibility only: what anyone can actually read is decided by the
+	DocType permissions and by the record scoping below.
+	"""
+	if frappe.session.user == "Administrator":
+		return True
+	return bool(APP_ROLES & set(frappe.get_roles()))
+
 #: DocTypes carrying a `project` Link, scoped through it. `TR Item Type` is
 #: deliberately absent: it is global configuration, shared by every project.
 PROJECT_SCOPED_DOCTYPES = frozenset(

@@ -14,16 +14,23 @@ use_json_request_body = True
 
 # required_apps = []
 
-# Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "taskrail",
-# 		"logo": "/assets/taskrail/logo.png",
-# 		"title": "Taskrail",
-# 		"route": "/taskrail",
-# 		"has_permission": "taskrail.api.permission.has_app_permission",
-# 	}
-# ]
+# Taskrail on the Desk apps screen. The route is the workspace, not the board:
+# the workspace carries the onboarding, the charts and a shortcut to the board,
+# so it is the app's front door.
+#
+# `logo` is deliberately absent until there is an asset to point at, and
+# `has_permission` names a function that exists — frappe/apps.py:69-72 swallows
+# the exception from a bad path and silently hides the app, which is a long way
+# to look for a typo.
+add_to_apps_screen = [
+	{
+		"name": "taskrail",
+		"title": "Taskrail",
+		"route": "/desk/taskrail",
+		"has_permission": "taskrail.permissions.has_app_permission",
+		"sequence_id": 20,
+	}
+]
 
 # The dock, the rail down the left of the desk, is a document rather than a hook. Author it in
 # Manage Dock on a developer-mode site and press Export to App, and it is written to
