@@ -147,6 +147,11 @@ DocType. The board links back from its header.
 | Items Completed | `completed_at` per week — read it against the one above |
 | Hours Logged | `TR Work Log.hours` per week |
 
+**Overdue Items** means an item that has a due date, in the past, and is not
+finished. The "has a due date" part is explicit on purpose: Frappe compares with
+`IFNULL(target_date, '0001-01-01')`, so without it every item with no due date
+would read as overdue and the card would just duplicate Open Items.
+
 Charts and cards aggregate through `frappe.get_list`, so the record scoping
 applies to them: everyone's numbers cover their own projects and nothing else.
 A manager, who can see every project, sees every project's totals.
