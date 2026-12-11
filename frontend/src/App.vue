@@ -53,6 +53,23 @@
         @close="showNewProject = false"
         @created="onProjectCreated"
       />
+
+      <ProjectMembersPanel
+        v-if="membersFor"
+        :project="membersFor"
+        @close="membersFor = null"
+        @changed="refreshSetup"
+      />
+
+      <!-- Setup, mounted app-level so it survives navigation between pages. -->
+      <SetupChecklist
+        v-if="setup"
+        :status="setup"
+        @go="onSetupStep"
+        @dismiss="skipSetup"
+      />
+
+      <SetupWizard v-if="showWizard" @skip="skipSetup" @done="onWizardDone" />
     </div>
   </FrappeUIProvider>
 </template>
@@ -62,16 +79,66 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Button, FrappeUIProvider } from 'frappe-ui'
 import NewProjectDialog from '@/components/NewProjectDialog.vue'
-import { loadSession, projects, refreshProjects } from '@/store'
+import ProjectMembersPanel from '@/components/ProjectMembersPanel.vue'
+import SetupChecklist from '@/components/SetupChecklist.vue'
+import SetupWizard from '@/components/SetupWizard.vue'
+import { dismissSetup } from '@/api'
+import {
+  loadSession,
+  projects,
+  refreshProjects,
+  refreshSetup,
+  setup,
+  showNewProject,
+} from '@/store'
 
 const route = useRoute()
 const router = useRouter()
-const showNewProject = ref(false)
+const membersFor = ref(null)
 
 const isMyItems = computed(() => route.name === 'MyItems')
 const activeProject = computed(() => route.params.project || '')
 
 onMounted(loadSession)
+
+/**
+ * The full-screen wizard is only for a genuinely empty start. Once a project
+ * exists the checklist carries the remaining steps, so the two never compete
+ * for the screen.
+ */
+const showWizard = computed(
+  () =>
+    setup.value &&
+    setup.value.can_manage &&
+    !setup.value.dismissed &&
+    !setup.value.projects.length,
+)
+
+/** Each step's Go opens the thing that already does the job. */
+async function onSetupStep(key) {
+  const project = setup.value?.project
+  if (key === 'create_project') {
+    showNewProject.value = true
+  } else if (key === 'invite_team') {
+    membersFor.value = project
+  } else if (key === 'add_items') {
+    router.push({ name: 'Board', params: { project }, query: { new: '1' } })
+  } else if (key === 'assign_work') {
+    // No dialog for this one: assigning happens on a card, so land them on the
+    // board rather than guess which item they meant.
+    router.push({ name: 'Board', params: { project } })
+  }
+}
+
+async function skipSetup() {
+  await dismissSetup()
+  await refreshSetup()
+}
+
+async function onWizardDone(project) {
+  await Promise.all([refreshProjects(), refreshSetup()])
+  router.push({ name: 'Board', params: { project: project.name } })
+}
 
 function goToProject(name) {
   if (name) router.push({ name: 'Board', params: { project: name } })
@@ -79,7 +146,7 @@ function goToProject(name) {
 
 async function onProjectCreated(project) {
   showNewProject.value = false
-  await refreshProjects()
+  await Promise.all([refreshProjects(), refreshSetup()])
   router.push({ name: 'Board', params: { project: project.name } })
 }
 </script>

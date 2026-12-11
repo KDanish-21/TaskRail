@@ -1,6 +1,8 @@
 import { call } from 'frappe-ui'
 
 const M = 'taskrail.api.board'
+const S = 'taskrail.api.setup'
+const P = 'taskrail.api.members'
 
 export const getProjects = () => call(`${M}.get_projects`)
 export const getBoardMeta = (project) => call(`${M}.get_board_meta`, { project })
@@ -14,6 +16,15 @@ export const getWorkLogs = (work_item) => call(`${M}.get_work_logs`, { work_item
 export const createItem = (args) => call(`${M}.create_item`, args)
 export const updateItem = (name, values) => call(`${M}.update_item`, { name, values })
 export const createProject = (args) => call(`${M}.create_project`, args)
+
+export const getSetupStatus = () => call(`${S}.get_setup_status`)
+export const dismissSetup = () => call(`${S}.dismiss_setup`)
+export const resetSetup = () => call(`${S}.reset_setup`)
+
+export const getMembers = (project) => call(`${P}.get_members`, { project })
+export const addMember = (project, user, role) => call(`${P}.add_member`, { project, user, role })
+export const removeMember = (project, user) => call(`${P}.remove_member`, { project, user })
+export const searchUsers = (project, query) => call(`${P}.search_users`, { project, query })
 
 /** Frappe wraps server errors in an array of messages; surface the first. */
 export function errorMessage(error) {

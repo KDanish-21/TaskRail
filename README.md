@@ -132,6 +132,28 @@ Then open `/taskrail` on your site and grant people the roles below.
 
 Both are created on install. Without one of them a user sees nothing, by design.
 
+## First run
+
+Open `/taskrail` on a fresh install and a four-step wizard walks you from an
+empty site to a working board: create a project, invite people, add some items,
+assign them. Skip is always available.
+
+After that a checklist sits in the bottom-left corner until setup is finished,
+with a **Go** on whichever step is next. Its state is derived from your data on
+every request rather than stored, so deleting your only project correctly brings
+the step back, and nobody can be left looking at a checklist that disagrees with
+their site.
+
+Both surfaces are hidden from anyone who cannot act on them: creating a project
+needs `Taskrail Manager`, so a plain `Taskrail User` sees neither. They get
+"you are not in any project yet" instead, because projects are private to their
+members and there is nothing for them to do but wait to be added.
+
+**Adding members** is on the board's **Members** button. Membership is the only
+thing that grants access, and removing somebody also drops their assignments —
+otherwise they would keep appearing as the assignee of work in a project they
+can no longer open.
+
 ## Development
 
 ```bash

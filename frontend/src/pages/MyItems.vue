@@ -13,11 +13,35 @@
         {{ error }}
       </p>
 
-      <div v-else-if="!items.length" class="rounded-xl border border-dashed border-gray-300 p-10 text-center">
-        <p class="text-sm font-medium text-gray-700">Nothing is assigned to you.</p>
-        <p class="mt-1 text-xs text-gray-500">
-          Pick a project above to open its board.
-        </p>
+      <div
+        v-else-if="!items.length"
+        class="rounded-xl border border-dashed border-gray-300 p-10 text-center"
+      >
+        <!-- Three different dead ends used to read the same way. The old copy
+             told a user with no projects to "pick a project above", where the
+             dropdown was empty. -->
+        <template v-if="!projects.length && canManage">
+          <p class="text-sm font-medium text-gray-700">Nothing here yet.</p>
+          <p class="mx-auto mt-1 max-w-sm text-xs text-gray-500">
+            Create a project to get a board, then add items to it and assign them to people.
+          </p>
+          <Button class="mt-4" variant="solid" @click="showNewProject = true">
+            Create a project
+          </Button>
+        </template>
+
+        <template v-else-if="!projects.length">
+          <p class="text-sm font-medium text-gray-700">You are not in any project yet.</p>
+          <p class="mx-auto mt-1 max-w-sm text-xs text-gray-500">
+            Projects are private to their members. Ask whoever set up Taskrail to add you to one,
+            and it will show up here.
+          </p>
+        </template>
+
+        <template v-else>
+          <p class="text-sm font-medium text-gray-700">Nothing is assigned to you.</p>
+          <p class="mt-1 text-xs text-gray-500">Pick a project above to open its board.</p>
+        </template>
       </div>
 
       <ul v-else class="space-y-4">
@@ -52,11 +76,13 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { Button } from 'frappe-ui'
 import PriorityBadge from '@/components/PriorityBadge.vue'
 import { errorMessage, getMyItems } from '@/api'
-import { loadSession, projects } from '@/store'
+import { loadSession, projects, setup, showNewProject } from '@/store'
 
 const items = ref([])
+const canManage = computed(() => !!setup.value?.can_manage)
 const loading = ref(true)
 const error = ref('')
 

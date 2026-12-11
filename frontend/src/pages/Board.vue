@@ -9,7 +9,8 @@
           {{ project }}
         </span>
         <span class="text-xs text-gray-400">{{ total }} item{{ total === 1 ? '' : 's' }}</span>
-        <Button class="ml-auto" variant="solid" @click="openNew()">New item</Button>
+        <Button class="ml-auto" variant="subtle" @click="showMembers = true">Members</Button>
+        <Button variant="solid" @click="openNew()">New item</Button>
       </div>
       <FilterBar
         :filters="filters"
@@ -44,7 +45,14 @@
       :states="states"
       :meta="meta"
       @close="closeItem"
-      @changed="loadBoard"
+      @changed="onItemChanged"
+    />
+
+    <ProjectMembersPanel
+      v-if="showMembers"
+      :project="project"
+      @close="showMembers = false"
+      @changed="onMembersChanged"
     />
 
     <NewItemDialog
@@ -67,8 +75,9 @@ import BoardColumn from '@/components/BoardColumn.vue'
 import FilterBar from '@/components/FilterBar.vue'
 import ItemDetailPanel from '@/components/ItemDetailPanel.vue'
 import NewItemDialog from '@/components/NewItemDialog.vue'
+import ProjectMembersPanel from '@/components/ProjectMembersPanel.vue'
 import { errorMessage, getBoard, getBoardMeta, moveItem } from '@/api'
-import { currentUser, loadSession } from '@/store'
+import { currentUser, loadSession, refreshSetup } from '@/store'
 
 const props = defineProps({ project: { type: String, required: true } })
 const route = useRoute()
@@ -82,6 +91,7 @@ const loading = ref(true)
 const error = ref('')
 const openItem = ref(route.query.item || null)
 const showNew = ref(false)
+const showMembers = ref(false)
 const newItemState = ref(null)
 
 const total = computed(() =>
@@ -111,6 +121,18 @@ watch(
 // Deep-linked from My tickets: /board/WEB?item=WEB-3
 watch(() => route.query.item, (name) => { openItem.value = name || null })
 
+// Opened from the setup checklist: /board/WEB?new=1. The param is cleared so a
+// reload, or a back-navigation, does not reopen the dialog.
+watch(
+  () => route.query.new,
+  (flag) => {
+    if (!flag) return
+    openNew()
+    router.replace({ query: { ...route.query, new: undefined } })
+  },
+  { immediate: true },
+)
+
 async function loadBoard() {
   try {
     const board = await getBoard(props.project, filters.value)
@@ -139,7 +161,17 @@ function closeItem() {
 
 async function onCreated() {
   showNew.value = false
-  await loadBoard()
+  await Promise.all([loadBoard(), refreshSetup()])
+}
+
+async function onItemChanged() {
+  await Promise.all([loadBoard(), refreshSetup()])
+}
+
+async function onMembersChanged() {
+  // Meta carries the member list the filter bar and assignee pickers read from.
+  meta.value = await getBoardMeta(props.project)
+  await refreshSetup()
 }
 
 /**
