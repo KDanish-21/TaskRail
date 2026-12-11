@@ -81,7 +81,11 @@ class TaskrailProject(Document):
 				frappe.delete_doc(doctype, name, force=True, ignore_permissions=True)
 
 	def create_default_states(self):
-		"""Seed the six-group state set. Names are editable, groups are not."""
+		"""Seed the five starting states. Names are editable, groups are not.
+
+		Six groups exist; Triage has no seeded state, since a project only needs
+		one once it takes in work from outside the team.
+		"""
 		for state_name, group, sequence, is_default in DEFAULT_STATES:
 			frappe.get_doc(
 				{

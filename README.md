@@ -7,8 +7,9 @@ Jira's weight — and who would rather self-host than rent. It runs standalone, 
 when ERPNext is present it links to it so execution stays here and costing stays
 there.
 
-> **Status: early development.** The data model is taking shape; there is no UI
-> yet. Not ready for production use.
+> **Status: early development.** The MVP works end to end — create a project,
+> create work items under it, assign people, move them on a board, filter to
+> your own tickets, reassign, log hours. Not yet ready for production use.
 
 ## Why
 
@@ -59,6 +60,18 @@ maximum, so dragging an item between two neighbours never triggers a reindex.
 work items make imports idempotent and re-runnable — which is what makes a
 trustworthy Jira importer possible.
 
+**Assignment runs through Frappe's own ToDo.** The `assignees` table is
+mirrored into ToDo on save, so `_assign` filtering, notification logs and the
+Desk sidebar's assignee grouping all work without being reimplemented. One
+known gap: changing assignment *from* the Desk sidebar does not write back into
+`assignees`.
+
+**Access is project membership, not a maintenance table.** Scoping is a
+`permission_query_conditions` + `has_permission` pair, so there are no
+`User Permission` rows to keep in step. Both hooks are required: a query
+condition alone is cosmetic, because `frappe.get_all` and every `frappe.db`
+read bypass it.
+
 **Per-project feature toggles.** Cycles, modules, estimates, time tracking and
 intake are off unless a project turns them on. A new project should be simple.
 
@@ -67,12 +80,14 @@ intake are off unless a project turns them on. A new project should be simple.
 | DocType | Purpose |
 |---|---|
 | `Taskrail Project` | Container. Project key for item IDs, feature toggles, item counter. |
+| `Taskrail Project Member` | Who may see and work on a project. Access is decided here. |
 | `Taskrail State` | Per-project state with one of six fixed groups. |
 | `Taskrail Work Item` | The core record. Named `KEY-123` per project. |
 | `Taskrail Item Type` | Epic / Story / Task / Bug. Epic is a flag, not a table. |
 | `Taskrail Cycle` | Sprint. Burndown is materialised into `progress_snapshot`. |
 | `Taskrail Label` | Per-project labels. |
 | `Taskrail Relation` | Typed links: Blocks / Blocked By / Relates To / Duplicates. |
+| `Taskrail Work Log` | Hours against a work item, rolled up onto it. |
 
 ## Installation
 
@@ -83,12 +98,43 @@ bench get-app https://github.com/KDanish-21/TaskRail.git
 bench --site <your-site> install-app taskrail
 ```
 
+The board is a Vue app whose build output is **not** committed, so it has to be
+built once before `/taskrail` will serve anything:
+
+```bash
+cd apps/taskrail/frontend
+npm install
+npm run build
+```
+
+That writes `taskrail/public/frontend/` and `taskrail/www/taskrail.html`. Repeat
+it after pulling any change under `frontend/`.
+
+Then open `/taskrail` on your site and grant people the roles below.
+
+## Roles
+
+| Role | Can |
+|---|---|
+| `Taskrail Manager` | Create and delete projects, manage members, see every project. |
+| `Taskrail User` | See and work on only the projects they are a member of. |
+
+Both are created on install. Without one of them a user sees nothing, by design.
+
 ## Development
 
 ```bash
 bench get-app /path/to/TaskRail
 bench --site <your-site> install-app taskrail
 bench --site <your-site> set-config developer_mode 1
+```
+
+The frontend has a dev server with hot reload, proxied to your bench:
+
+```bash
+cd apps/taskrail/frontend
+npm install
+npm run dev
 ```
 
 Pre-commit hooks handle formatting and linting:
@@ -100,10 +146,13 @@ pre-commit install
 
 ## Roadmap
 
-**Now** — data model, permissions, REST surface.
+**Now** — data model, permissions, REST surface, and a
+[frappe-ui](https://ui.frappe.io) board: columns per state, drag ordering,
+filters, reassignment and time logging.
 
-**Next** — Vue 3 + [frappe-ui](https://ui.frappe.io) SPA: board, list, backlog,
-cycle lifecycle, command palette.
+**Next** — teams and a team tree, so projects can be allocated to groups rather
+than named individuals; then list and backlog views, cycle lifecycle and a
+command palette.
 
 **Then** — burndown and the four analytics charts, signed webhooks, GitHub
 branch/PR integration, Jira and CSV import.
@@ -112,8 +161,12 @@ branch/PR integration, Jira and CSV import.
 detection, portfolio rollup, planning-grade Gantt, workload-by-person.
 
 Explicitly not planned: Jira's scheme layer cake, components, dozens of
-dashboard gadget types, native mobile apps, GraphQL alongside REST, or a
-from-scratch time tracker when ERPNext `Timesheet` already exists.
+dashboard gadget types, native mobile apps, or GraphQL alongside REST.
+
+`Taskrail Work Log` is deliberately *not* a time tracker competing with ERPNext
+`Timesheet`: it is one number against one ticket, so the app stands alone on a
+bench without ERPNext. Where ERPNext is present, a bridge that books those hours
+onto a `Timesheet` belongs in a later release.
 
 ## License
 
