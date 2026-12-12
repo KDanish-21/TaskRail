@@ -7,9 +7,10 @@ Jira's weight — and who would rather self-host than rent. It runs standalone, 
 when ERPNext is present it links to it so execution stays here and costing stays
 there.
 
-> **Status: early development.** The MVP works end to end — create a project,
-> create work items under it, assign people, move them on a board, filter to
-> your own tickets, reassign, log hours. Not yet ready for production use.
+> **Status: early development.** Working end to end: a Desk workspace with
+> charts and Frappe's native onboarding, a Kanban board, projects, work items,
+> membership, assignment, filtering and time logging. Not yet ready for
+> production use, and pre-1.0 means breaking changes without migrations.
 
 ## Why
 
@@ -58,10 +59,6 @@ flexibility costs more than it returns.
 **Float sort order with wide gaps.** New items land 10,000 past the current
 maximum, so dragging an item between two neighbours never triggers a reindex.
 
-**Every record can carry its origin.** `external_source` and `external_id` on
-work items make imports idempotent and re-runnable — which is what makes a
-trustworthy Jira importer possible.
-
 **Assignment runs through Frappe's own ToDo.** The `assignees` table is
 mirrored into ToDo on save, so `_assign` filtering, notification logs and the
 Desk sidebar's assignee grouping all work without being reimplemented. One
@@ -78,6 +75,16 @@ read bypass it.
 keys and a burndown snapshot that nothing read — six checkboxes on the project
 form that did nothing when clicked. They are gone. Fields come back when
 something reads them.
+
+**Setup is Frappe's onboarding, not ours.** An earlier version shipped a
+bespoke full-screen wizard inside the board. It was replaced by a
+`Module Onboarding` on the Desk workspace, because the native widget is the
+mechanism ERPNext itself uses and it derives most of its own progress. The
+other candidate, the site Setup Wizard (`setup_wizard_stages`), is not
+available to us at all: `InstalledApplications.update_versions()` forces
+`has_setup_wizard = 0` for any app that is not `frappe` or `erpnext`, on every
+install and every migrate. On an existing ERPNext site — the case Taskrail is
+built for — those slides would never appear.
 
 ## Data model
 
@@ -121,7 +128,8 @@ npm run build
 That writes `taskrail/public/frontend/` and `taskrail/www/taskrail.html`. Repeat
 it after pulling any change under `frontend/`.
 
-Then open `/taskrail` on your site and grant people the roles below.
+Then open **`/desk/taskrail`** and grant people the roles below. That workspace
+is the app's front door; the board lives at `/taskrail`.
 
 ## Roles
 
@@ -197,6 +205,63 @@ thing that grants access, and removing somebody also drops their assignments —
 otherwise they would keep appearing as the assignee of work in a project they can
 no longer open.
 
+## What ships
+
+| | |
+|---|---|
+| DocTypes | 9 — see the table above |
+| Desk | 1 workspace, 5 dashboard charts, 4 number cards |
+| Onboarding | 1 `Module Onboarding`, 5 `Onboarding Step` records |
+| Board | 13 Vue components, built from `frontend/` |
+| API | 19 whitelisted methods |
+| Roles | 2, created on install |
+
+Everything Desk-side ships as JSON under `taskrail/taskrail/` and is imported by
+`bench migrate` — there is no `fixtures` entry in `hooks.py`. Workspaces and
+onboarding come in through `frappe.model.sync`; charts and number cards through
+`frappe.utils.dashboard.sync_dashboards`, which is a separate pipeline that
+looks for `dashboard_chart/` and `number_card/` folders inside the module.
+
+### API
+
+One call per screen, scoping enforced at every entry point. All under
+`/api/method/`:
+
+**`taskrail.api.board`** — `get_projects`, `get_board_meta`, `get_board`,
+`get_my_items`, `get_item`, `get_work_logs`, `create_project`, `create_item`,
+`update_item`, `move_item`, `set_assignees`, `log_hours`
+
+**`taskrail.api.members`** — `get_members`, `add_member`, `remove_member`,
+`search_users`
+
+**`taskrail.api.setup`** — `get_setup_status`, `dismiss_setup`, `reset_setup`
+
+`get_board` returns one payload per board — columns, items, and each item's
+child rows fetched in one query per table rather than per item. Reads go through
+`frappe.get_list` so the permission hooks apply; a non-member gets a
+`PermissionError`, not an empty list, so a bug cannot look like an empty board.
+
+## Testing
+
+```bash
+bench --site <your-site> set-config allow_tests true   # once, dev sites only
+bench --site <your-site> run-tests --app taskrail
+```
+
+What is in the repo is thin — five tests, in `taskrail/tests/test_constants.py`,
+guarding the one place this schema can drift silently. `TR Item.state` is a
+Select, so its options live in the DocType JSON *and* in
+`taskrail/constants.py`, and a mismatch there means a board column no item can
+hold.
+
+The rest of the verification for this stage was written as standalone scripts
+run against a real site rather than as a committed suite — 177 checks covering
+naming, membership, the ToDo mirror, hour rollup, every API endpoint and its
+refusal path, the onboarding wiring, and that charts and cards stay scoped to
+the caller's own projects. Porting those into `run-tests` is outstanding work,
+and until it is done this app has far less committed test coverage than the
+above number suggests.
+
 ## Development
 
 ```bash
@@ -222,16 +287,18 @@ pre-commit install
 
 ## Roadmap
 
-**Now** — data model, permissions, REST surface, and a
-[frappe-ui](https://ui.frappe.io) board: columns per state, drag ordering,
-filters, reassignment and time logging.
+**Done** — data model, record-level permissions, a 19-method REST surface, the
+[frappe-ui](https://ui.frappe.io) board, project membership, the Desk workspace
+with five charts and four number cards, and native onboarding.
 
 **Next** — teams and a team tree, so projects can be allocated to groups rather
-than named individuals; then list and backlog views, cycle lifecycle and a
+than named individuals; a Dock entry so the app has a left-rail icon and not
+only an apps-screen tile; then list and backlog views, sprint lifecycle and a
 command palette.
 
-**Then** — burndown and the four analytics charts, signed webhooks, GitHub
-branch/PR integration, Jira and CSV import.
+**Then** — burndown, signed webhooks, GitHub branch/PR integration, Jira and
+CSV import. An importer wants idempotency keys on work items; the fields for it
+were removed as speculative and come back with the importer that reads them.
 
 **After** — the differentiators: cross-project capacity with over-allocation
 detection, portfolio rollup, planning-grade Gantt, workload-by-person.
