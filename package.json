@@ -1,0 +1,11 @@
+{
+  "name": "taskrail",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Builds the Vue board. bench get-app runs yarn install in the app root when this file exists, so postinstall is what makes a fresh clone serve a working board.",
+  "scripts": {
+    "postinstall": "cd frontend && yarn install --check-files && yarn build",
+    "build": "cd frontend && yarn build",
+    "dev": "cd frontend && yarn dev"
+  }
+}

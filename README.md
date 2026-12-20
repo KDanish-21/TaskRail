@@ -12,6 +12,8 @@ there.
 > membership, assignment, filtering and time logging. Not yet ready for
 > production use, and pre-1.0 means breaking changes without migrations.
 
+![The Taskrail board](docs/board.png)
+
 ## Why
 
 Frappe has no first-party project management product, and ERPNext's Projects
@@ -116,17 +118,16 @@ bench get-app https://github.com/KDanish-21/TaskRail.git
 bench --site <your-site> install-app taskrail
 ```
 
-The board is a Vue app whose build output is **not** committed, so it has to be
-built once before `/taskrail` will serve anything:
+That is the whole install. The board is a Vue app and its build output is not
+committed, but `bench get-app` runs `yarn install` in any app that carries a
+root `package.json`, and ours builds the frontend from a `postinstall` script.
+So the board is built for you, on the machine that will serve it.
+
+After pulling a change under `frontend/`, rebuild it:
 
 ```bash
-cd apps/taskrail/frontend
-npm install
-npm run build
+cd apps/taskrail && yarn build
 ```
-
-That writes `taskrail/public/frontend/` and `taskrail/www/taskrail.html`. Repeat
-it after pulling any change under `frontend/`.
 
 Then open **`/desk/taskrail`** and grant people the roles below. That workspace
 is the app's front door; the board lives at `/taskrail`.
@@ -210,7 +211,7 @@ no longer open.
 | | |
 |---|---|
 | DocTypes | 9 — see the table above |
-| Desk | 1 workspace, 5 dashboard charts, 4 number cards |
+| Desk | 1 workspace, 1 sidebar entry, 5 dashboard charts, 4 number cards |
 | Onboarding | 1 `Module Onboarding`, 5 `Onboarding Step` records |
 | Board | 13 Vue components, built from `frontend/` |
 | API | 19 whitelisted methods |
