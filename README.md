@@ -216,6 +216,7 @@ no longer open.
 | Board | 13 Vue components, built from `frontend/` |
 | API | 19 whitelisted methods |
 | Roles | 2, created on install |
+| Tests | 65, under `bench run-tests` |
 
 Everything Desk-side ships as JSON under `taskrail/taskrail/` and is imported by
 `bench migrate` — there is no `fixtures` entry in `hooks.py`. Workspaces and
@@ -249,19 +250,30 @@ bench --site <your-site> set-config allow_tests true   # once, dev sites only
 bench --site <your-site> run-tests --app taskrail
 ```
 
-What is in the repo is thin — five tests, in `taskrail/tests/test_constants.py`,
-guarding the one place this schema can drift silently. `TR Item.state` is a
-Select, so its options live in the DocType JSON *and* in
-`taskrail/constants.py`, and a mismatch there means a board column no item can
-hold.
+65 tests, about two seconds. Redis has to be running — creating a user touches
+global search, which queues — so run them under `bench start`, not a bare
+`frappe serve`.
 
-The rest of the verification for this stage was written as standalone scripts
-run against a real site rather than as a committed suite — 177 checks covering
-naming, membership, the ToDo mirror, hour rollup, every API endpoint and its
-refusal path, the onboarding wiring, and that charts and cards stay scoped to
-the caller's own projects. Porting those into `run-tests` is outstanding work,
-and until it is done this app has far less committed test coverage than the
-above number suggests.
+| File | Guards |
+|---|---|
+| `test_constants.py` | the Select options and `constants.py` agreeing |
+| `test_item.py` | per-project numbering, ordering gaps, `completed_at`, the ToDo mirror |
+| `test_permissions.py` | record scoping, from the outside, as three different users |
+| `test_api_board.py` | the board endpoints, their refusals, and the hour rollup |
+| `test_members.py` | adding and removing people, and what removal takes with it |
+| `test_onboarding.py` | the two steps frappe cannot derive, and the migrate guard |
+| `test_desk.py` | workspace content blocks, charts, cards, overdue semantics |
+
+They are written against the public surface rather than internals: set the
+user, call what the UI calls, look at what comes back. The permission tests are
+the ones to keep honest — they are the security boundary of the whole app, and
+one of them asserts that `frappe.get_all` *does* bypass scoping, so that the
+hazard is written down somewhere executable.
+
+Two tests exist because those exact bugs shipped: a number card carried a
+Python expression in a field the browser evaluates as JavaScript, and the
+overdue filter counted every item that had no due date at all. Neither failed
+loudly. The second returned a plausible number for days.
 
 ## Development
 
