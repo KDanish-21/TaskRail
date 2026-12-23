@@ -19,6 +19,7 @@ from taskrail.tests.utils import make_item, make_project, make_user
 
 class TestGetBoard(IntegrationTestCase):
 	def setUp(self):
+		frappe.set_user("Administrator")
 		self.addCleanup(frappe.set_user, "Administrator")
 
 	def test_every_state_gets_a_column_even_when_empty(self):
@@ -118,6 +119,7 @@ class TestUpdateItem(IntegrationTestCase):
 
 class TestCreateItem(IntegrationTestCase):
 	def setUp(self):
+		frappe.set_user("Administrator")
 		self.addCleanup(frappe.set_user, "Administrator")
 
 	def test_a_non_member_cannot_create_into_a_project(self):
@@ -131,6 +133,7 @@ class TestCreateItem(IntegrationTestCase):
 
 class TestMyItems(IntegrationTestCase):
 	def setUp(self):
+		frappe.set_user("Administrator")
 		self.addCleanup(frappe.set_user, "Administrator")
 
 	def test_my_items_returns_only_what_is_assigned_to_me(self):

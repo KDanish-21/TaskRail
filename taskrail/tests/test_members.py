@@ -12,6 +12,7 @@ from taskrail.tests.utils import make_item, make_project, make_user
 
 class TestMembers(IntegrationTestCase):
 	def setUp(self):
+		frappe.set_user("Administrator")
 		self.addCleanup(frappe.set_user, "Administrator")
 
 	def test_adding_and_listing(self):
@@ -66,6 +67,7 @@ class TestMembers(IntegrationTestCase):
 
 class TestSearchUsers(IntegrationTestCase):
 	def setUp(self):
+		frappe.set_user("Administrator")
 		self.addCleanup(frappe.set_user, "Administrator")
 
 	def test_existing_members_are_not_offered_again(self):

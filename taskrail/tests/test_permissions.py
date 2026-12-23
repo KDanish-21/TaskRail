@@ -17,6 +17,7 @@ from taskrail.tests.utils import make_item, make_project, make_user
 
 class TestProjectScoping(IntegrationTestCase):
 	def setUp(self):
+		frappe.set_user("Administrator")
 		self.addCleanup(frappe.set_user, "Administrator")
 
 	def test_members_see_their_own_projects_and_no_others(self):

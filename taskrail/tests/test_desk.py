@@ -114,6 +114,9 @@ class TestDynamicFilters(IntegrationTestCase):
 
 class TestChartsAndCardsRender(IntegrationTestCase):
 	def test_every_chart_returns_a_dataset(self):
+		# v15 omits the whole payload for a Group By chart with no rows;
+		# give the chart real, transaction-scoped data to aggregate.
+		make_item(make_project().name)
 		for name in frappe.get_all("Dashboard Chart", filters={"module": "Taskrail"}, pluck="name"):
 			result = dashboard_chart.get(chart_name=name)
 			self.assertIsNotNone(result.get("labels"), name)

@@ -86,6 +86,7 @@ class TestReportedSteps(IntegrationTestCase):
 
 class TestSetupStatus(IntegrationTestCase):
 	def setUp(self):
+		frappe.set_user("Administrator")
 		self.addCleanup(frappe.set_user, "Administrator")
 
 	def test_the_shape_the_board_checklist_reads(self):
