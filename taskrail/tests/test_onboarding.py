@@ -10,7 +10,7 @@ controller that does the work, and that is what most of this file guards.
 """
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from taskrail.tests.compat import IntegrationTestCase
 
 from taskrail.api.setup import ONBOARDING, STEP_KEYS, get_setup_status
 from taskrail.onboarding import STEP_ASSIGN_ITEM, STEP_INVITE_TEAM, mark_step_done

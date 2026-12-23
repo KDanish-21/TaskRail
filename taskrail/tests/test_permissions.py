@@ -9,7 +9,7 @@ comes back.
 """
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from taskrail.tests.compat import IntegrationTestCase
 
 from taskrail.permissions import has_permission, is_project_member
 from taskrail.tests.utils import make_item, make_project, make_user

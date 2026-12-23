@@ -6,9 +6,10 @@
 There are two setup surfaces — the native onboarding widget on the Desk
 workspace, and the checklist in the bottom-left of the board — and they must
 never disagree about what is done. So this does not compute anything of its own:
-it reads the same `Onboarding Step` records the widget reads, through Frappe's
-own `get_step_details`, which applies the one completion rule
-(`is_complete or is_work_done()`) in one place.
+it reads the same `Onboarding Step` records the widget reads, through the
+compatibility adapter in `taskrail.onboarding` (Frappe's native derivation on
+v16, persisted owned-record checks on v15) so both surfaces apply the same
+completion rule.
 
 That also means completion is site-wide rather than per-user, as it is for every
 Frappe app. Dismissal stays per user, because that is a preference rather than a
@@ -74,17 +75,23 @@ def get_steps() -> list[dict]:
 	if not frappe.db.exists("Module Onboarding", ONBOARDING):
 		return []
 
-	from frappe.desk.doctype.onboarding_step.onboarding_step import get_step_details
+	from taskrail.onboarding import get_step_details
 
+	has_optional = frappe.get_meta("Onboarding Step Map").has_field("is_optional")
+	filters = {"parenttype": "Module Onboarding", "parent": ONBOARDING}
+	if has_optional:
+		filters["is_optional"] = 0
 	rows = frappe.get_all(
 		"Onboarding Step Map",
-		filters={"parenttype": "Module Onboarding", "parent": ONBOARDING, "is_optional": 0},
+		filters=filters,
 		fields=["step", "idx"],
 		order_by="idx asc",
 	)
 
 	steps = []
 	for row in rows:
+		if not has_optional and row.step == "Log Time":
+			continue
 		# get_step_details loads the doc directly, so it does not need the caller
 		# to hold read permission on Onboarding Step — which a Taskrail User
 		# would not.

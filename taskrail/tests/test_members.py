@@ -4,7 +4,7 @@
 """Membership management, which is the only way to grant access."""
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from taskrail.tests.compat import IntegrationTestCase
 
 from taskrail.api.members import add_member, get_members, remove_member, search_users
 from taskrail.tests.utils import make_item, make_project, make_user

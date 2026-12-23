@@ -58,6 +58,8 @@ class TRItem(Document):
 				frappe.throw(
 					_("{0} is not a member of project {1}.").format(row.user, self.project)
 				)
+			if not frappe.has_permission(self.doctype, "read", doc=self, user=row.user):
+				frappe.throw(_("{0} needs read access to work items before assignment.").format(row.user))
 
 	def sync_assignments(self):
 		"""Mirror the assignees table into Frappe's ToDo assignments.
@@ -66,10 +68,9 @@ class TRItem(Document):
 		filtering in list and report views and over REST, notification logs, and
 		the assignee group-by in the list sidebar all read ToDo, not our table.
 
-		ignore_permissions is deliberate. With it off, assign_to also writes a
-		DocShare, and a share ORs past our own permission query conditions —
-		access here is decided by project membership, so the share would only
-		widen it unpredictably.
+		Assignees must already have read access (validated above), so Frappe
+		does not grant a DocShare. ignore_permissions bypasses the acting user's
+		assignment permission check, not automatic sharing.
 		"""
 		from frappe.desk.form import assign_to
 
@@ -82,8 +83,12 @@ class TRItem(Document):
 
 			mark_step_done(STEP_ASSIGN_ITEM)
 
+		# Early v15 exposed these signatures publicly; later releases moved
+		# ignore_permissions into private helpers behind stricter HTTP methods.
+		add = getattr(assign_to, "_add", assign_to.add)
+		remove = getattr(assign_to, "_remove", assign_to.remove)
 		for user in sorted(desired - current):
-			assign_to._add(
+			add(
 				{
 					"doctype": self.doctype,
 					"name": self.name,
@@ -94,7 +99,7 @@ class TRItem(Document):
 			)
 
 		for user in sorted(current - desired):
-			assign_to._remove(self.doctype, self.name, user, ignore_permissions=True)
+			remove(self.doctype, self.name, user, ignore_permissions=True)
 
 	def set_default_state(self):
 		if self.state:

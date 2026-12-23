@@ -4,7 +4,7 @@
 """The board API — one call per screen, with scoping at every entry point."""
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from taskrail.tests.compat import IntegrationTestCase
 
 from taskrail.api.board import (
 	create_item,

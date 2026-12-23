@@ -4,11 +4,11 @@ authors = [
     { name = "Danish Khan", email = "danish.prof21@gmail.com"}
 ]
 description = "Agile work item and project tracking for Frappe"
-requires-python = ">=3.12"
+requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]
 dependencies = [
-    # "frappe~=16.0.0" # Installed and managed by bench.
+    # "frappe>=15.0.0" # Installed and managed by bench.
 ]
 
 [build-system]
@@ -18,7 +18,7 @@ build-backend = "flit_core.buildapi"
 # Minimum Frappe this app supports. `bench --validate-dependencies` checks it,
 # and Frappe Cloud reads it to decide whether the app can be installed.
 [tool.bench.frappe-dependencies]
-frappe = ">=16.0.0"
+frappe = ">=15.0.0"
 
 # These dependencies are only installed when developer mode is enabled
 [tool.bench.dev-dependencies]
@@ -30,7 +30,7 @@ packages = []
 
 [tool.ruff]
 line-length = 110
-target-version = "py312"
+target-version = "py310"
 
 [tool.ruff.lint]
 select = [

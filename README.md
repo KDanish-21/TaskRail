@@ -107,7 +107,7 @@ belong to Frappe or ERPNext, and DocType names are unique per site.
 
 ## Installation
 
-Requires Frappe v16 or later.
+Requires Frappe v15 or v16. Python 3.10+ is required for v15 (Python 3.12+ is supported for v16).
 
 > **Pre-1.0:** DocTypes were renamed to the `TR` prefix in December 2026 and
 > two were removed. There is no migration — if you installed before that,
@@ -129,7 +129,7 @@ After pulling a change under `frontend/`, rebuild it:
 cd apps/taskrail && yarn build
 ```
 
-Then open **`/desk/taskrail`** and grant people the roles below. That workspace
+Then open **`/app/taskrail`** and grant people the roles below. That workspace
 is the app's front door; the board lives at `/taskrail`.
 
 ## Roles
@@ -143,7 +143,7 @@ Both are created on install. Without one of them a user sees nothing, by design.
 
 ## The workspace
 
-Taskrail has a Desk workspace at **`/desk/taskrail`**, and it is the app's front
+Taskrail has a Desk workspace at **`/app/taskrail`**, and it is the app's front
 door: the Frappe apps screen points there. It carries the onboarding checklist,
 four number cards, five charts, a shortcut to the board and links to every
 DocType. The board links back from its header.
@@ -216,7 +216,7 @@ no longer open.
 | Board | 13 Vue components, built from `frontend/` |
 | API | 19 whitelisted methods |
 | Roles | 2, created on install |
-| Tests | 65, under `bench run-tests` |
+| Tests | integration scenarios under `bench run-tests`, plus v15/v16 compatibility checks |
 
 Everything Desk-side ships as JSON under `taskrail/taskrail/` and is imported by
 `bench migrate` — there is no `fixtures` entry in `hooks.py`. Workspaces and
@@ -250,7 +250,7 @@ bench --site <your-site> set-config allow_tests true   # once, dev sites only
 bench --site <your-site> run-tests --app taskrail
 ```
 
-65 tests, about two seconds. Redis has to be running — creating a user touches
+65 integration scenarios, typically a few seconds. Redis has to be running — creating a user touches
 global search, which queues — so run them under `bench start`, not a bare
 `frappe serve`.
 

@@ -91,22 +91,23 @@ def _visible_project_criterion(doctype: str, fieldname: str, user: str) -> Crite
 
 
 def get_permission_query_conditions(user: str | None = None, doctype: str | None = None):
-	"""Returns a pypika Criterion, or None to impose no restriction.
-
-	A Criterion rather than a SQL string so Frappe can rewrite it correctly when
-	the table is aliased for dot-notation joins.
-	"""
+	"""Return SQL on v15; retain a Criterion for v16's alias-aware engine."""
 	user = user or frappe.session.user
 	if not doctype or _can_bypass(user):
 		return None
 
 	if doctype == "TR Project":
-		return _visible_project_criterion(doctype, "name", user)
+		condition = _visible_project_criterion(doctype, "name", user)
+	elif doctype in PROJECT_SCOPED_DOCTYPES:
+		condition = _visible_project_criterion(doctype, "project", user)
+	else:
+		return None
 
-	if doctype in PROJECT_SCOPED_DOCTYPES:
-		return _visible_project_criterion(doctype, "project", user)
-
-	return None
+	if int(frappe.__version__.split(".")[0]) < 16:
+		# v15 joins hook results as strings. Preserve qualification, OR grouping
+		# and the active database dialect; values remain escaped by PyPika.
+		return condition.get_sql(quote_char=frappe.qb._builder().QUOTE_CHAR, with_namespace=True)
+	return condition
 
 
 def is_project_member(project: str, user: str) -> bool:

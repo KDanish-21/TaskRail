@@ -26,7 +26,7 @@ add_to_apps_screen = [
 	{
 		"name": "taskrail",
 		"title": "Taskrail",
-		"route": "/desk/taskrail",
+		"route": "/app/taskrail",
 		"has_permission": "taskrail.permissions.has_app_permission",
 		"sequence_id": 20,
 	}
@@ -115,6 +115,15 @@ add_to_apps_screen = [
 
 # before_install = "taskrail.install.before_install"
 after_install = "taskrail.install.after_install"
+after_migrate = "taskrail.onboarding.sync_onboarding"
+
+# v15 cannot derive Create Entry onboarding steps from their records, so
+# reconcile v15 progress on insert. The adapter is a no-op on v16.
+doc_events = {
+	"TR Project": {"after_insert": "taskrail.onboarding.refresh_onboarding"},
+	"TR Item": {"after_insert": "taskrail.onboarding.refresh_onboarding"},
+	"TR Work Log": {"after_insert": "taskrail.onboarding.refresh_onboarding"},
+}
 
 # Uninstallation
 # ------------
