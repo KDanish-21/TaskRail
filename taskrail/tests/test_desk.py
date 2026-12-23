@@ -16,7 +16,7 @@ import os
 import frappe
 from frappe.desk.doctype.dashboard_chart import dashboard_chart
 from frappe.desk.doctype.number_card.number_card import get_result
-from frappe.tests import IntegrationTestCase
+from taskrail.tests.compat import IntegrationTestCase
 from frappe.utils import add_days, today
 
 from taskrail.tests.utils import make_item, make_project
@@ -46,6 +46,10 @@ class TestDeskArtefactsImported(IntegrationTestCase):
 			("Number Card", "number_card"),
 			("Sidebar", "sidebar"),
 		):
+			# v15's Workspace is already listed in Desk navigation; Sidebar is a
+			# v16-only fixture and is deliberately ignored by v15's sync pipeline.
+			if doctype == "Sidebar" and int(frappe.__version__.split(".")[0]) < 16:
+				continue
 			wanted = shipped(folder)
 			self.assertTrue(wanted, f"nothing on disk for {folder}")
 			for name in wanted:
@@ -110,6 +114,9 @@ class TestDynamicFilters(IntegrationTestCase):
 
 class TestChartsAndCardsRender(IntegrationTestCase):
 	def test_every_chart_returns_a_dataset(self):
+		# v15 omits the whole payload for a Group By chart with no rows;
+		# give the chart real, transaction-scoped data to aggregate.
+		make_item(make_project().name)
 		for name in frappe.get_all("Dashboard Chart", filters={"module": "Taskrail"}, pluck="name"):
 			result = dashboard_chart.get(chart_name=name)
 			self.assertIsNotNone(result.get("labels"), name)

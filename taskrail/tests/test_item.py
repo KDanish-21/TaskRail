@@ -7,7 +7,7 @@ These are the behaviours the board depends on and that nothing else guards.
 """
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from taskrail.tests.compat import IntegrationTestCase
 
 from taskrail.constants import DEFAULT_STATE
 from taskrail.tests.utils import make_item, make_project, make_user

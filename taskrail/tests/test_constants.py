@@ -10,7 +10,7 @@ would complain.
 """
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from taskrail.tests.compat import IntegrationTestCase
 
 from taskrail.constants import (
 	DEFAULT_STATE,

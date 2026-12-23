@@ -42,9 +42,9 @@
           </select>
           <Button variant="subtle" @click="showNewProject = true">New project</Button>
           <!-- Leaves the SPA for the Desk, so a plain anchor rather than
-               router-link. /desk is canonical here; /app/* only redirects. -->
+               router-link. /app works on v15 and redirects on newer Desk versions. -->
           <a
-            href="/desk/taskrail"
+            href="/app/taskrail"
             class="rounded-md px-2.5 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
           >
             Workspace
