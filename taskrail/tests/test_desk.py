@@ -110,6 +110,10 @@ class TestDynamicFilters(IntegrationTestCase):
 
 class TestChartsAndCardsRender(IntegrationTestCase):
 	def test_every_chart_returns_a_dataset(self):
+		# A Group By chart over an empty table returns None rather than an empty
+		# dataset, so on a fresh install this asserted nothing at all. Give the
+		# charts one row to aggregate, inside the test transaction.
+		make_item(make_project().name)
 		for name in frappe.get_all("Dashboard Chart", filters={"module": "Taskrail"}, pluck="name"):
 			result = dashboard_chart.get(chart_name=name)
 			self.assertIsNotNone(result.get("labels"), name)
