@@ -83,7 +83,10 @@ jobs:
       - name: Setup
         run: |
           pip install frappe-bench
-          bench init --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
+          # Pinned: bench defaults to frappe's default branch, which is develop
+          # (17.0.0-dev). This app targets v16, so an unpinned run tested something
+          # we do not ship against.
+          bench init --frappe-branch version-16 --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
 
       - name: Install
         working-directory: /home/runner/frappe-bench
