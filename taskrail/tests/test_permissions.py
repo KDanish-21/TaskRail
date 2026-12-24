@@ -17,6 +17,10 @@ from taskrail.tests.utils import make_item, make_project, make_user
 
 class TestProjectScoping(IntegrationTestCase):
 	def setUp(self):
+		# Reset as well as restore: a test that fails midway, or a class that
+		# forgets to clean up, otherwise hands the next test a session user whose
+		# row was rolled back with it.
+		frappe.set_user("Administrator")
 		self.addCleanup(frappe.set_user, "Administrator")
 
 	def test_members_see_their_own_projects_and_no_others(self):
@@ -68,6 +72,13 @@ class TestProjectScoping(IntegrationTestCase):
 
 
 class TestMembershipHelpers(IntegrationTestCase):
+	def setUp(self):
+		# Reset as well as restore: a test that fails midway, or a class that
+		# forgets to clean up, otherwise hands the next test a session user whose
+		# row was rolled back with it.
+		frappe.set_user("Administrator")
+		self.addCleanup(frappe.set_user, "Administrator")
+
 	def test_the_lead_is_always_a_member(self):
 		"""Leads are not listed in members by hand anywhere in the UI, so if the
 		controller stopped adding them they would lose access to their own project."""

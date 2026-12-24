@@ -86,6 +86,10 @@ class TestReportedSteps(IntegrationTestCase):
 
 class TestSetupStatus(IntegrationTestCase):
 	def setUp(self):
+		# Reset as well as restore: a test that fails midway, or a class that
+		# forgets to clean up, otherwise hands the next test a session user whose
+		# row was rolled back with it.
+		frappe.set_user("Administrator")
 		self.addCleanup(frappe.set_user, "Administrator")
 
 	def test_the_shape_the_board_checklist_reads(self):
